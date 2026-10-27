@@ -1,0 +1,18 @@
+# build outputs (anchored to repo root so tests/test_*.cpp is NOT ignored)
+/neurolineage
+/timing_bin
+/test_smoke
+/test_list
+/test_hash
+/test_graph
+/test_ranking
+/test_loader
+/test_edge_cases
+/test_console_ui
+/test_integration
+*.o
+*.dSYM/
+__pycache__/
+
+/neurolineage.exe
+/timing_bin.exe
