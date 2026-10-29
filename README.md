@@ -1,4 +1,4 @@
 # NeuroLineage
 
 CS-250 Data Structures and Algorithms (Fall 2026) - Domain B, Track B.
-Shared Record schema drafted with public ID, title, year, layer, inDegree, idx, and keywords.
+CSV schemas specified for records (id,title,year,layer[,keywords]) and citing-to-cited edges.
