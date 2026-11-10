@@ -1,0 +1,9 @@
+id,title,year,layer,keywords
+101,Learning representations by back-propagating errors,1986,1,neural networks;training
+102,Adaptive Subgradient Methods for Online Learning and Stochastic Optimization,2011,1,optimization;training
+103,Adam: A Method for Stochastic Optimization,2014,1,optimization;training
+104,Some methods of speeding up the convergence of iteration methods,1964,1,optimization;training
+105,Regression Shrinkage and Selection via the Lasso,1996,1,regularization;regression
+106,Support-vector networks,1995,1,classification;pattern recognition
+107,Random Forests,2001,1,ensembles;classification
+108,Practical Bayesian Optimization of Machine Learning Algorithms,2012,1,optimization;hyperparameters
