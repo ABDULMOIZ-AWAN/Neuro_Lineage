@@ -7,3 +7,13 @@ id,title,year,layer,keywords
 106,Support-vector networks,1995,1,classification;pattern recognition
 107,Random Forests,2001,1,ensembles;classification
 108,Practical Bayesian Optimization of Machine Learning Algorithms,2012,1,optimization;hyperparameters
+201,Optimization Methods for Large-Scale Machine Learning,2016,2,optimization;learning
+202,A Survey of Optimization Methods from a Machine Learning Perspective,2019,2,optimization;training
+203,Descending through a Crowded Valley – Benchmarking Deep Learning Optimizers,2020,2,optimization;learning
+204,Lookahead Optimizer: k steps forward 1 step back,2019,2,optimization;training
+205,AdaBelief Optimizer: Adapting Stepsizes by the Belief in Observed Gradients,2020,2,optimization;generalization
+206,Dropout: A Simple Way to Prevent Neural Networks from Overfitting,2014,2,regularization;neural networks
+207,Decoupled Weight Decay Regularization,2017,2,regularization;weight decay
+208,Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift,2015,2,normalization;training
+209,Practical Recommendations for Gradient-Based Training of Deep Architectures,2012,2,training;hyperparameters
+210,Simple and Scalable Predictive Uncertainty Estimation using Deep Ensembles,2016,2,ensembles;uncertainty
