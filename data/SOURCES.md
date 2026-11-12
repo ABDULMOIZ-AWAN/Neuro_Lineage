@@ -1,4 +1,4 @@
 # Data sources and spot-check log
 
-## Layer 1-2 papers (IDs 101-210)
-Added deep learning papers and outgoing edges (Faeza Aamir).
+## Layer 1-3 and robotics papers (IDs 101-310, 401-403)
+Added vision and robotics papers (Abdullah Sethi).
