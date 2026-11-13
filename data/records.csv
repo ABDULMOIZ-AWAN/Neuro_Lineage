@@ -30,3 +30,7 @@ id,title,year,layer,keywords
 401,Attention-based efficient robot grasp detection network,2023,4,robotics;detection;neural networks
 402,Detecting Transitions from Stability to Instability in Robotic Grasping Based on Tactile Perception,2024,4,robotics;detection
 403,When Transformer Meets Robotic Grasping: Exploits Context for Efficient Grasp Detection,2022,4,robotics;detection;transformer
+404,Multi-Task Visual Perception for Object Detection and Semantic Segmentation in Intelligent Driving,2024,4,self-driving;detection;segmentation
+405,Depth Adaption SegNet for RGB-T Segmentation,2026,4,self-driving;segmentation
+406,Gated-SCNN: Gated Shape CNNs for Semantic Segmentation,2019,4,self-driving;segmentation
+410,SegMarsViT: Lightweight Mars Terrain Segmentation Network for Autonomous Driving in Planetary Exploration,2022,4,self-driving;segmentation;computer vision
