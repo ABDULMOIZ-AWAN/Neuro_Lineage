@@ -33,4 +33,7 @@ id,title,year,layer,keywords
 404,Multi-Task Visual Perception for Object Detection and Semantic Segmentation in Intelligent Driving,2024,4,self-driving;detection;segmentation
 405,Depth Adaption SegNet for RGB-T Segmentation,2026,4,self-driving;segmentation
 406,Gated-SCNN: Gated Shape CNNs for Semantic Segmentation,2019,4,self-driving;segmentation
+407,A Hierarchical Information Extraction Method for Large-Scale Centralized Photovoltaic Power Plants Based on Multi-Source Remote Sensing Images,2022,4,energy;remote sensing
+408,High-Performance Segmentation of Power Lines in Aerial Images Using a Wavelet-Guided Hybrid Transformer Network,2026,4,energy;remote sensing;segmentation
+409,A patient-aware benchmarking of CNN and transformer architectures for breast cancer histopathology classification,2026,4,medical imaging;classification
 410,SegMarsViT: Lightweight Mars Terrain Segmentation Network for Autonomous Driving in Planetary Exploration,2022,4,self-driving;segmentation;computer vision
