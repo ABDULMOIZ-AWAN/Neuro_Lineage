@@ -87,6 +87,9 @@ int loadRecords(const std::string& path, RecordList& list, RecordIndex* index, L
     while (input.next(row)) {
         Record record{};
         std::string error = parseRecord(row, columns, record);
+        if (error.empty() && list.findById(record.id)) {
+            error = "duplicate paper ID " + std::to_string(record.id);
+        }
         if (!error.empty()) {
             reject(path, row, stats.recordsRejected, error);
             continue;

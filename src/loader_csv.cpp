@@ -16,6 +16,8 @@ bool Reader::next(Row& row) {
     } while (part.find_first_not_of(" \t\r") == std::string::npos);
 
     row.line = line;
+    // If a broken quote runs into later rows, we can retry from the next
+    // physical line. Valid quoted fields may contain newlines.
     const auto restart = input.eof() ? std::streampos(-1) : input.tellg();
     State state = State::start;
     row.count = 1;

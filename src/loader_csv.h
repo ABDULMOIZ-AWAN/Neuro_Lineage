@@ -1,3 +1,4 @@
+// Component owner: Abdul Moiz (record loading) and Mohammed Abdullah (record and edge validation).
 #ifndef LOADER_CSV_H
 #define LOADER_CSV_H
 
