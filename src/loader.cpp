@@ -26,6 +26,10 @@ void reject(const std::string& path, const Row& row, int& rejected, const std::s
     std::cerr << path << ':' << row.line << ": REJECTED: " << why << '\n';
 }
 
+ListNode* lookup(const RecordList& list, const RecordIndex* index, int id) {
+    return index ? index->find(id) : list.findById(id);
+}
+
 bool recordHeader(const Row& r) {
     return r.error.empty() && (r.count == 4 || (r.count == 5 && r.field[4] == "keywords"))
         && r.field[0] == "id" && r.field[1] == "title" && r.field[2] == "year" && r.field[3] == "layer";
@@ -57,13 +61,24 @@ std::string parseRecord(const Row& row, int columns, Record& r) {
     r.keywords = row.field[4];
     return {};
 }
+
+bool edgeHeader(const Row& r) {
+    return r.error.empty() && r.count == 2 && r.field[0] == "citing_id" && r.field[1] == "cited_id";
+}
+
+bool contains(const EdgePair* edges, int count, int from, int to) {
+    for (int i = 0; i < count; ++i) {
+        if (edges[i].fromId == from && edges[i].toId == to) return true;
+    }
+    return false;
+}
 }
 
 int countDataLines(const std::string& path) {
     Reader input(path);
     if (!input.opened()) return fail(path, "cannot open file");
     Row row;
-    if (!input.next(row) || !recordHeader(row)) {
+    if (!input.next(row) || !(edgeHeader(row) || recordHeader(row))) {
         return fail(path, "missing or invalid CSV header");
     }
     int n = 0;
@@ -75,7 +90,6 @@ int countDataLines(const std::string& path) {
 }
 
 int loadRecords(const std::string& path, RecordList& list, RecordIndex* index, LoadStats& stats) {
-    (void)index;
     stats.recordsLoaded = stats.recordsRejected = 0;
     Reader input(path);
     if (!input.opened()) return fail(path, "cannot open file");
@@ -99,4 +113,48 @@ int loadRecords(const std::string& path, RecordList& list, RecordIndex* index, L
         ++stats.recordsLoaded;
     }
     return input.failed() ? fail(path, "read error") : stats.recordsLoaded;
+}
+
+int loadEdges(const std::string& path, RecordList& list, RecordIndex* index,
+              EdgePair* out, int capacity, LoadStats& stats, LaterYear laterYear) {
+    stats.edgesLoaded = stats.edgesRejected = 0;
+    if (capacity < 0 || (capacity > 0 && !out)) return fail(path, "invalid edge buffer");
+    Reader input(path);
+    if (!input.opened()) return fail(path, "cannot open file");
+    Row row;
+    if (!input.next(row) || !edgeHeader(row)) {
+        return fail(path, "line " + std::to_string(row.line ? row.line : 1) + ": missing or invalid edge header");
+    }
+    while (input.next(row)) {
+        int from = 0, to = 0;
+        std::string error = row.error;
+        if (error.empty() && (row.count != 2 || !positive(row.field[0], from) || !positive(row.field[1], to))) {
+            error = "expected two positive integer IDs";
+        }
+        if (!error.empty()) {
+            reject(path, row, stats.edgesRejected, error);
+            continue;
+        }
+        ListNode* source = lookup(list, index, from);
+        ListNode* target = lookup(list, index, to);
+        if (!source) error = "unknown citing ID " + std::to_string(from);
+        else if (!target) error = "unknown cited ID " + std::to_string(to);
+        else if (from == to) error = "self-loop";
+        else if (contains(out, stats.edgesLoaded, from, to)) error = "duplicate citation";
+        else if (laterYear == LaterYear::reject && source->rec.year < target->rec.year)
+            error = "cited year is later than citing year";
+        else if (stats.edgesLoaded == capacity) error = "edge buffer full";
+        else if (target->rec.inDegree == std::numeric_limits<int>::max()) error = "in-degree overflow";
+        if (!error.empty()) {
+            reject(path, row, stats.edgesRejected, error);
+            continue;
+        }
+        out[stats.edgesLoaded++] = {from, to};
+        ++target->rec.inDegree;
+        if (source->rec.year < target->rec.year) {
+            std::cerr << path << ':' << row.line << ": WARNING: " << from << " -> " << to
+                      << ": cited year is later than citing year\n";
+        }
+    }
+    return input.failed() ? fail(path, "read error") : stats.edgesLoaded;
 }

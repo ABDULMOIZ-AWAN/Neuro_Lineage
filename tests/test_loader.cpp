@@ -10,6 +10,40 @@ static int citationCount(const RecordList& list) {
         total += node->rec.inDegree;
     return total;
 }
+
+static void checkRejectedEdges(const std::string& file) {
+    RecordList list;
+    LoadStats stats{};
+    EdgePair edges[5] = {};
+    // Only 4->2, 5->4 and 6->5 survive, in their original order.
+    CHECK(loadRecords(fixtures + "toy6_records.csv", list, nullptr, stats) == 6);
+    CHECK(loadEdges(fixtures + file, list, nullptr, edges, 5, stats) == 3);
+    CHECK(stats.edgesLoaded == 3 && stats.edgesRejected == 2);
+    CHECK(edges[0].fromId == 4 && edges[0].toId == 2);
+    CHECK(edges[1].fromId == 5 && edges[1].toId == 4);
+    CHECK(edges[2].fromId == 6 && edges[2].toId == 5);
+    // Only the three accepted targets gain one citation each.
+    const int degrees[] = {0, 1, 0, 1, 1, 0};
+    for (int i = 0; i < 6; ++i) {
+        ListNode* node = list.findById(i + 1);
+        CHECK(node && node->rec.inDegree == degrees[i]);
+    }
+}
+
+int main() {
+    {
+        std::cout << "Case: complete toy6 import\n";
+        RecordList list;
+        LoadStats stats{};
+        EdgePair edges[7] = {};
+        // Each input row is accepted and every accepted edge contributes one count.
+        CHECK(loadRecords(fixtures + "toy6_records.csv", list, nullptr, stats) == 6);
+        CHECK(stats.recordsLoaded == 6 && stats.recordsRejected == 0);
+        CHECK(loadEdges(fixtures + "toy6_edges.csv", list, nullptr, edges, 7, stats) == 7);
+        CHECK(stats.edgesLoaded == 7 && stats.edgesRejected == 0);
+        CHECK(citationCount(list) == 7);
+    }
+    {
         std::cout << "Case: duplicate ID preserves first metadata and later rows\n";
         RecordList list;
         LoadStats stats{};
@@ -47,5 +81,6 @@ static int citationCount(const RecordList& list) {
         CHECK(loadRecords(fixtures + "toy6_edges.csv", list, nullptr, stats) == -1);
         CHECK(list.size() == 0);
     }
+    // List-scan loader suite before index wiring.
     return checkSummary();
 }
