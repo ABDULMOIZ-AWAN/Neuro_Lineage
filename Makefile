@@ -1,6 +1,7 @@
 CXX = g++
 CXXFLAGS = -std=c++17 -Wall -Wextra -Wpedantic -g -fsanitize=address,undefined -Iinclude
-TESTS = test_smoke
+LIB_SRC = src/linked_list.cpp src/loader.cpp src/loader_csv.cpp
+TESTS = test_smoke test_list test_loader
 
-test_smoke: tests/test_smoke.cpp
-	$(CXX) $(CXXFLAGS) -o $@ $^
+neurolineage: src/main.cpp $(LIB_SRC)
+	$(CXX) -std=c++17 -O2 -Wall -Wextra -Wpedantic -Iinclude -o $@ $^
