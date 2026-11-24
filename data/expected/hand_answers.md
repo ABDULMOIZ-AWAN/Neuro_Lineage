@@ -26,3 +26,27 @@ The traversal orders in this historical example use file-order neighbours. The c
 Current ascending-ID reference, independently recomputed from toy6_edges.csv using a Python FIFO and recursive DFS: outgoing BFS from 6 gives 6, 5, 3, 4, 1, 2. Outgoing DFS gives 6, 5, 3, 1, 4, 2. Incoming BFS from 1 gives 1, 2, 3, 4, 5, 6.
 
 ## Sample20 fixture
+
+### Citation tally and ranking — worksheet assigned to Mohammed Abdullah
+
+Read each row of [sample20_edges.csv](../fixtures/sample20_edges.csv) as one vote for its second ID. For example, 11, 12, 15 and 20 each cite paper 10, giving it four votes. Grouping all 20 papers by count gives:
+
+| Citations per paper | Paper IDs in ranking order      | Citations accounted for |
+| ------------------: | ------------------------------- | ----------------------: |
+|                   4 | 10                              |                       4 |
+|                   3 | 9, 13                           |                       6 |
+|                   2 | 8, 11, 12, 14                   |                       8 |
+|                   1 | 1, 2, 3, 4, 5, 6, 7, 15, 16, 17 |                      10 |
+|                   0 | 19, 18, 20                      |                       0 |
+
+The counts sum to **28**, matching the 28 edge rows. Read the ID column from top to bottom for the full ranking. The **Top 5 are 10, 9, 13, 8, 11**. At three citations, 9 (2000) precedes 13 (2012). At one citation, 16 and 17 both date to 2016, so the smaller ID comes first. [Record years](../fixtures/sample20_records.csv)
+
+### Reachability — component owner Abdullah Sethi
+
+Each bracket is one BFS layer in queue order. Visit each paper's neighbours in ascending ID order and mark a paper when it first enters the queue.
+
+- **Outgoing from layer-4 paper 20:** [20] → [10, 13, 16, 17] → [9, 11, 12, 14] → [8] → [7] → [6] → [5] → [4] → [3] → [2] → [1]. For the second hop, 10 adds 9, 13 adds 11 and 12, and 16 points to papers already seen. Paper 17 then adds 14. The search reaches **16 other papers**.
+- **Incoming to foundation paper 1:** [1] → [2] → [3] → [4] → [5] → [6] → [7] → [8] → [9, 11] → [10, 16, 18, 13] → [12, 15, 20, 14] → [17]. Here the search follows each citation backward to the citing paper. It reaches **18 other papers**.
+- **Isolated paper 19:** No edge row contains 19 at either end. Both searches remove 19 from the queue and stop, reaching **zero other papers**.
+
+<a id="production-verification"></a>
