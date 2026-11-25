@@ -50,3 +50,71 @@ Each bracket is one BFS layer in queue order. Visit each paper's neighbours in a
 - **Isolated paper 19:** No edge row contains 19 at either end. Both searches remove 19 from the queue and stop, reaching **zero other papers**.
 
 <a id="production-verification"></a>
+
+## Real dataset
+
+These reference calculations use the ID and year columns of [records.csv](../records.csv) and the citing and cited IDs in [edges.csv](../edges.csv). L denotes the physical line of the edge file, counting the header as line 1.
+
+### Outgoing BFS from 410
+
+**Ranking component owner — Faeza Aamir**
+
+Initialize one counter to zero for each of the 38 record IDs. Read all 82 pairs on L2–L83. Both endpoints occur in the catalogue, every pair is unique, the two endpoints differ and the source year is at least the target year. For each pair add one to the target counter. Each citing ID and line in the last column contributes exactly one to that row.
+
+| Cited ID | Year | In-degree | Citing IDs (edge lines)                                                                         |
+| -------: | ---: | --------: | ----------------------------------------------------------------------------------------------- |
+|      101 | 1986 |         2 | 201 (L2), 209 (L25)                                                                             |
+|      102 | 2011 |         8 | 201 (L3), 202 (L8), 203 (L11), 204 (L14), 205 (L17), 207 (L22), 208 (L24), 209 (L26)            |
+|      103 | 2014 |         9 | 201 (L4), 202 (L9), 203 (L12), 204 (L15), 205 (L18), 207 (L23), 301 (L50), 302 (L51), 402 (L55) |
+|      104 | 1964 |         5 | 201 (L5), 202 (L10), 203 (L13), 204 (L16), 205 (L19)                                            |
+|      105 | 1996 |         2 | 201 (L6), 206 (L20)                                                                             |
+|      106 | 1995 |         1 | 201 (L7)                                                                                        |
+|      107 | 2001 |         1 | 210 (L27)                                                                                       |
+|      108 | 2012 |         1 | 206 (L21)                                                                                       |
+|      201 | 2016 |         1 | 301 (L28)                                                                                       |
+|      202 | 2019 |         1 | 301 (L29)                                                                                       |
+|      203 | 2020 |         1 | 301 (L30)                                                                                       |
+|      204 | 2019 |         2 | 301 (L31), 308 (L47)                                                                            |
+|      205 | 2020 |         1 | 302 (L34)                                                                                       |
+|      206 | 2014 |         6 | 301 (L32), 302 (L35), 303 (L37), 304 (L40), 305 (L42), 306 (L44)                                |
+|      207 | 2017 |         2 | 309 (L48), 403 (L57)                                                                            |
+|      208 | 2015 |         8 | 301 (L33), 302 (L36), 303 (L38), 304 (L41), 305 (L43), 306 (L45), 307 (L46), 310 (L49)          |
+|      209 | 2012 |         1 | 303 (L39)                                                                                       |
+|      210 | 2016 |         0 | —                                                                                              |
+|      301 | 2020 |         0 | —                                                                                              |
+|      302 | 2021 |         0 | —                                                                                              |
+|      303 | 2016 |         0 | —                                                                                              |
+|      304 | 2019 |         5 | 402 (L54), 404 (L62), 407 (L73), 408 (L76), 409 (L80)                                           |
+|      305 | 2016 |         6 | 401 (L52), 402 (L53), 404 (L61), 405 (L66), 406 (L70), 409 (L79)                                |
+|      306 | 2016 |         1 | 406 (L69)                                                                                       |
+|      307 | 2016 |         6 | 404 (L60), 405 (L65), 406 (L68), 407 (L72), 408 (L75), 410 (L83)                                |
+|      308 | 2021 |         1 | 409 (L78)                                                                                       |
+|      309 | 2021 |         6 | 403 (L56), 404 (L59), 405 (L64), 408 (L74), 409 (L77), 410 (L82)                                |
+|      310 | 2018 |         5 | 404 (L58), 405 (L63), 406 (L67), 407 (L71), 410 (L81)                                           |
+|      401 | 2023 |         0 | —                                                                                              |
+|      402 | 2024 |         0 | —                                                                                              |
+|      403 | 2022 |         0 | —                                                                                              |
+|      404 | 2024 |         0 | —                                                                                              |
+|      405 | 2026 |         0 | —                                                                                              |
+|      406 | 2019 |         0 | —                                                                                              |
+|      407 | 2022 |         0 | —                                                                                              |
+|      408 | 2026 |         0 | —                                                                                              |
+|      409 | 2026 |         0 | —                                                                                              |
+|      410 | 2022 |         0 | —                                                                                              |
+
+The four ID ranges contribute 29 (101–108), 23 (201–210), 30 (301–310) and 0 (401–410). **29 + 23 + 30 + 0 = 82**, one increment for every citation row.
+
+Rank by descending count, then ascending publication year, then ascending paper ID. The seven candidates at or above the fifth-place count are:
+
+| Rank | Paper | Count | Year | Deciding comparison                      |
+| ---: | ----: | ----: | ---: | ---------------------------------------- |
+|    1 |   103 |     9 | 2014 | Sole nine-citation paper                 |
+|    2 |   102 |     8 | 2011 | Earlier than 208 at eight citations      |
+|    3 |   208 |     8 | 2015 | Second eight-citation paper              |
+|    4 |   206 |     6 | 2014 | Earliest of the four six-citation papers |
+|    5 |   305 |     6 | 2016 | Same year as 307, smaller ID             |
+|    6 |   307 |     6 | 2016 | Larger ID at the cutoff                  |
+|    7 |   309 |     6 | 2021 | Latest year in this tie                  |
+
+All remaining papers have at most five citations. **Top 5 (ID, count): (103, 9), (102, 8), (208, 8), (206, 6), (305, 6).**
+
