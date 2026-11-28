@@ -65,5 +65,24 @@ int main() {
         CHECK(items[1] == original[1] && items[2] == original[3] && items[3] == original[4]);
     }
     {
+        std::cout << "Case: Top K boundaries and shared storage\n";
+        ListNode* top[6] = {};
+        // Zero copies nothing, one gives the winner and oversized requests stop at six.
+        CHECK(topK(ranked, 6, 0, top) == 0 && top[0] == nullptr);
+        CHECK(topK(ranked, 6, 1, top) == 1 && top[0] == original[0]);
+        CHECK(topK(ranked, 6, 6, top) == 6);
+        CHECK(topK(ranked, 6, 9, top) == 6);
+        ListNode* node = toy.first();
+        for (int i = 0; i < 6; ++i) {
+            // The ranked view and catalogue retain their own orders and share records.
+            CHECK(top[i] == original[expected[i] - 1]);
+            CHECK(node == original[i]);
+            if (!node) break;
+            CHECK(node->rec.id == i + 1 && node->rec.year == years[i] && node->rec.inDegree == degrees[i]);
+            node = node->next;
+        }
+        CHECK(node == nullptr);
+    }
+    // Unit tests complete before console Top K hook.
     return checkSummary();
 }

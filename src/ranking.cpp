@@ -24,3 +24,19 @@ void mergeSort(ListNode** arr, ListNode** tmp, int lo, int hi) {
     }
     for (int pos = lo; pos <= hi; ++pos) arr[pos] = tmp[pos];
 }
+
+void buildRanking(const RecordList& list, ListNode** sorted) {
+    int n = 0;
+    for (ListNode* node = list.first(); node; node = node->next) sorted[n++] = node;
+    if (n < 2) return;
+    ListNode** scratch = new ListNode*[n];
+    mergeSort(sorted, scratch, 0, n - 1);
+    delete[] scratch;
+}
+
+int topK(ListNode** sorted, int n, int k, ListNode** out) {
+    if (!sorted || !out || n <= 0 || k <= 0) return 0;
+    const int count = k < n ? k : n;
+    for (int i = 0; i < count; ++i) out[i] = sorted[i];
+    return count;
+}
