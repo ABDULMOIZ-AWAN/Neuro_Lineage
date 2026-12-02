@@ -1,9 +1,20 @@
 // Component owner: Owais bin Fahim (startup integration).
-#include "loader.h"
+#include "console.h"
+#include "record_index.h"
 
 #include <filesystem>
 #include <iostream>
 #include <memory>
+
+namespace {
+class ListFallbackIndex : public RecordIndex {
+    const RecordList& list;
+public:
+    explicit ListFallbackIndex(const RecordList& papers) : list(papers) {}
+    ListNode* find(int id) const override { return list.findById(id); }
+    bool insert(int, ListNode*) override { return true; }
+};
+}
 
 int main(int argc, char* argv[]) {
     if (argc > 2) {
@@ -36,5 +47,7 @@ int main(int argc, char* argv[]) {
     std::cout << "Accepted papers: " << paperCount << " | Accepted citations: " << edgeCount
               << "\nRejected record rows: " << stats.recordsRejected
               << " | Rejected edge rows: " << stats.edgesRejected << '\n';
+    ListFallbackIndex index(papers);
+    runConsole(std::cin, std::cout, directory.string(), papers, index, edges.get(), edgeCount, nullptr);
     return 0;
 }
