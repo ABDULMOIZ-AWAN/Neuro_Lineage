@@ -83,6 +83,5 @@ int main() {
         }
         CHECK(node == nullptr);
     }
-    // Unit tests complete before console Top K hook.
     return checkSummary();
 }

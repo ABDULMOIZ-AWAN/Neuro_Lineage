@@ -8,5 +8,5 @@ class Graph;
 
 void runConsole(std::istream& in, std::ostream& out, const std::string& directory,
                 const RecordList& papers, const RecordIndex& index,
-                const EdgePair* edges, int edgeCount, const Graph* graph = nullptr);
+                const EdgePair* edges, int edgeCount, const Graph* graph);
 #endif

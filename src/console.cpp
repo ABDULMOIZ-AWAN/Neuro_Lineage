@@ -1,6 +1,7 @@
 // Component owner: Owais bin Fahim (console integration).
 #include "console.h"
 #include "console_ui.h"
+#include "ranking.h"
 #include "title_search.h"
 #include <iostream>
 #include <algorithm>
@@ -58,3 +59,4 @@ private:
 };
 
 // Initial Explorer actions before Top K, diagnostics and graph integration.
+// Added Explorer::mostCited (Top K) console action.
