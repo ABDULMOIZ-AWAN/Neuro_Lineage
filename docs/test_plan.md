@@ -54,3 +54,67 @@ Faeza Aamir owns the six ranking cases in the matrix. The existing course file e
 
 **Additional regression evidence.** The checkpoint drivers report assertions without named-case totals: storage 60, hash 57, graph 48, ranking 17, ranked catalogue 47 and integration 50 (279 total). The lifetime driver adds 32. These 311 assertions are separate from the 54 named cases. The verification command also reruns the course list, UI and smoke programs; their counts appear only once in the course column. Three CLI transcripts, the dataset checker and four Python regression tests passed.
 
+### Owner case matrix
+
+Production means `data/records.csv` and `data/edges.csv`. Console8 means `data/fixtures/console8/`. Toy6 uses `data/fixtures/toy6_{records,edges}.csv`. Synthetic CSVs use the normal header followed by the listed rows. Unspecified synthetic graph vertices share a year; vertex indices follow the given ID order. The result column records the independent executable. The owner column identifies the members responsible for each scenario. The five **Required** rows under `test_edge_cases.cpp` are the handout's mandatory cases.
+
+| Course file | Named scenario | Owner | Requirement, fixture input and expected result | Independent result |
+|---|---|---|---|---|
+| test_list.cpp | Empty list | Abdul Moiz | New list, lookup 42 → size 0, null head and miss. | Pass |
+| test_list.cpp | Single insert | Abdul Moiz | Append 30 → size 1, head is returned pointer, next null. | Pass |
+| test_list.cpp | Insertion order | Abdul Moiz | Append 30, 10, 20 → traverse exactly those IDs in that order, then null. | Pass |
+| test_list.cpp | Lookup and pointer identity | Abdul Moiz | Insert (73, Tidal learning, 1997, layer 3, sea;vision) → lookup 73 returns same address and all four fields. | Pass |
+| test_list.cpp | Missing ID | Abdul Moiz | Append 30,10,20, snapshot pointers, find 99 → null, size 3 and identical sequence of pointers and IDs. | Pass |
+| test_list.cpp | Growth and lifetime | Abdul Moiz | Append IDs 1…1000 while retaining the first address → size 1000, head 1, tail 1000, lookup 1 identical. Destroy at scope exit under LSan. | Pass |
+| test_loader.cpp | Production schema | Abdul Moiz | Five columns: (73,Tide,1997,3,sea;vision), (9,Wave,2001,2,radar) → both records exact, indices 0/1, zero in-degree and rejections. | Pass |
+| test_loader.cpp | Legacy schema and formatting | Abdul Moiz | BOM + four-column CRLF header, 7 with quoted title `Sea, "West"`, 9 Final without terminal newline → both titles survive, tags empty, indices 0/1. | Pass |
+| test_loader.cpp | Malformed records and recovery | Abdul Moiz | Four-column file, lines 2–6: ID 2147483648, layer 5, spaces-only title, short row, extra field. Line 7 valid ID 9 → only 9 stored, five rejections, each diagnostic includes path, line and reason. | Pass |
+| test_loader.cpp | Duplicate record ID | Abdul Moiz | Two rows for 7, Original/1998/L1 then Later/2020/L4 → one rejection at line 3, one original node in list and index. | Pass |
+| test_loader.cpp | Edge validation and counting | Mohammed Abdullah | IDs 1–3, years 2001–2003. Lines 2–7: 3→1, 99→1, 3→99, 3→1, 2→2, 1→2. Default loader accepts first/last in order, warns at line 7, rejects lines 3–6, degrees 1/1/0. | Pass |
+| test_loader.cpp | File and buffer boundaries | Abdul Moiz and Mohammed Abdullah | Missing record file and header `label,id` → −1 with diagnostics. Capacity 1 for 3→1 then 3→2 → only 3→1 accepted, line 3 buffer-full, target 2 unchanged, guard (−31,−41) intact. | Pass |
+| test_hash.cpp | Empty table | Mohammed Abdullah | Empty M=3, lookup 11 → size 0, null in bucket 2, length/examined 0/0. | Pass |
+| test_hash.cpp | Normal hit | Mohammed Abdullah | Insert 17 into M=5 → original node, bucket 2, length/examined 1/1. | Pass |
+| test_hash.cpp | Duplicate key | Mohammed Abdullah | Two different nodes with ID 11 in M=3 → second insertion false, size 1, first address retained. | Pass |
+| test_hash.cpp | Forced collision | Mohammed Abdullah | M=3, append 11,14,17 → bucket 2 length 3, exact pointers after 1/2/3 probes. | Pass |
+| test_hash.cpp | Miss in a populated chain | Mohammed Abdullah | Same three entries, lookup 20 → null, bucket 2, length 3, examined 3. | Pass |
+| test_hash.cpp | Ownership and independent buckets | Mohammed Abdullah | M=3 with 6/7 → buckets 0/1, each length 1. Negative lookup → bucket −1, invalid bucket length 0. Destroy index, then traverse and find both original nodes. | Pass |
+| test_ranking.cpp | Toy6 full result | Faeza Aamir | Load toy6 records and seven edges → full ranking 1,3,2,4,5,6. | Pass |
+| test_ranking.cpp | In-degree priority | Faeza Aamir | (ID 1, 1980, count 3), (2, 2020, 4) → sorted IDs 2,1. | Pass |
+| test_ranking.cpp | Both tie-breaks | Faeza Aamir | Count 2 for (8,2010), (4,2010), (9,1990) → 9,4,8. | Pass |
+| test_ranking.cpp | Merge sort boundaries | Faeza Aamir | Empty range → empty, singleton [5] → [5], equal-count/year [5,1,4,2,3] → [1,2,3,4,5]. | Pass |
+| test_ranking.cpp | Inclusive subrange | Faeza Aamir | Equal counts/years [9,7,2,4,1], sort inclusive indices 1…3 → [9,2,4,7,1], identical outer pointers. | Pass |
+| test_ranking.cpp | Top K and shared storage | Faeza Aamir | Toy6 K=0,1,6,8,6 → lengths 0,1,6,6,6, appropriate prefix of the six original ranked pointers. Sentinel, list order, metadata and degrees survive. | Pass |
+| test_graph.cpp | Outgoing BFS on a chain | Abdullah Sethi | IDs 90→701→12 assigned indices 0,1,2 → visits in that order, depths 0/1/2, parents −1/0/1, path 90→701→12. | Pass |
+| test_graph.cpp | Incoming BFS | Abdullah Sethi | 90→701→12 and 40→12. Incoming from 12 → 12,40,701,90 at depths 0,1,1,2. | Pass |
+| test_graph.cpp | Diamond and direct shortcut | Abdullah Sethi | 90→70/20, both →88, 88→99 and 90→99. In original and reversed edge order expect 90→20→88 at depth 2, 90→99 at depth 1. | Pass |
+| test_graph.cpp | DFS and cycle safety | Abdullah Sethi | 90→70/20, 20→70, 70→90 → DFS IDs 90,20,70 exactly once. BFS reaches the same three. | Pass |
+| test_graph.cpp | Empty isolated and invalid start | Abdullah Sethi | Empty graph start 0 → BFS/DFS 0. With 90→70 and isolated 20, query 90 then 20 then invalid −1 then 20 → two visits, singleton, empty, singleton with fresh depths −1/−1/0. | Pass |
+| test_graph.cpp | Queue wraparound | Abdullah Sethi | Capacity 3 → empty pop false, push 10/20/30, push 40 false, pop 10, push 40, drain 20/30/40 then empty. | Pass |
+| test_edge_cases.cpp | Required - empty dataset | Owais bin Fahim | Header-only CSVs → 0/0. Search, catalogue and Top K each show their empty state and return Home. | Pass |
+| test_edge_cases.cpp | Required - one record | Owais bin Fahim | Single 88, no edges → ranks first with zero in-degree, BFS visits only 88. | Pass |
+| test_edge_cases.cpp | Required - duplicate ID | Owais bin Fahim | ID 7 Original and 7 Replacement → one rejection, one original indexed node. | Pass |
+| test_edge_cases.cpp | Required - missing ID lookup | Owais bin Fahim | Catalogue with ID 7 → 999 missing, then lookup 7 in the same console session and exit normally. | Pass |
+| test_edge_cases.cpp | Required - forced collision | Owais bin Fahim | Three buckets, 11/14/17 → three original pointers from bucket 2, 1/2/3 probes. Absent 20 exhausts the same three entries. | Pass |
+| test_edge_cases.cpp | Additional - invalid edges and continued use | Owais bin Fahim | Same-year 1/2/3. Rows 3→2, 2→2, 3→2, 2→99, 2→1 → three rejections, two accepted, degrees 1/1/0, BFS 3→2→1. | Pass |
+| test_integration.cpp | Production import | Owais bin Fahim, Abdul Moiz and Mohammed Abdullah | Frozen pair → 38 accepted, 82 accepted, zero rejected records/edges, layers 8/10/10/10. | Pass |
+| test_integration.cpp | Shared identity | Owais bin Fahim and Mohammed Abdullah | Frozen pair → index size and traversal length 38. For every list node, lookup by its ID must equal its exact address. | Pass |
+| test_integration.cpp | Citation counts | Owais bin Fahim and Faeza Aamir | Frozen pair → sum of in-degrees 82. IDs 103/102/208/206/305 have counts 9/8/8/6/6. | Pass |
+| test_integration.cpp | Real BFS | Owais bin Fahim and Abdullah Sethi | Start 410 → hops {307,309,310}, {207,208}, {102,103} only. Parent path to 102 is 410→307→208→102. Verify each pair in the accepted edges. | Pass |
+| test_integration.cpp | Real Top 5 | Owais bin Fahim and Faeza Aamir | Frozen pair → Top 5 IDs 103,102,208,206,305, counts 9/8/8/6/6. Each selected pointer equals its index entry. Original list order survives. | Pass |
+| test_integration.cpp | Cross-feature query | Owais bin Fahim and Abdullah Sethi | Console8 41 vs 43 → intersection {11,21}. Paths 41→21, 43→32→21, and each appends →11 for the other destination. Check hops, accepted edges and shared graph/list/index addresses. | Pass |
+| test_console_ui.cpp | Search | Owais bin Fahim and Faeza Aamir | Console8 search OBJECT DETECTION → 31 before 41. Keyword vehicle → 41,42. Miss automatic vehicle cleaner → vehicle suggestion, keywords/categories/retry. | Pass |
+| test_console_ui.cpp | Browse and catalogue | Owais bin Fahim and Faeza Aamir | Console8 layers 2/1/2/3. Applications → Autonomous Driving (41,42) then Medical Imaging (43). Select row 3 and Back. Catalogue row 8 opens 43 and returns to row 8. | Pass |
+| test_console_ui.cpp | Top K | Owais bin Fahim and Faeza Aamir | Production K=39 → range prompt, K=2 → 103,102, select rank 2 → paper 102, Back restores both ranks. | Pass |
+| test_console_ui.cpp | Advanced lookup and diagnostics | Owais bin Fahim and Mohammed Abdullah | Console8 lookup 999 → bucket 90, 0/0. ID 41 → bucket 41, 1/1. Back restores prompt. Diagnostics → list/hash agree, 14 hit after 2, 20 misses after 3, recorded timing table displayed. | Pass |
+| test_console_ui.cpp | Paper actions | Owais bin Fahim and Abdullah Sethi | Console8 41 References → direct 21/31 and indirect 11. Citing 41 → none. Compare 41/43 → shared 21/11 with both routes. Citing 21 → two layers, five results. | Pass |
+| test_console_ui.cpp | Input and exit | Owais bin Fahim | Blank, 2abc, 2147483648, 7 at Home → four reprompts. Catalogue → paper 41 → Compare → search medical imaging, then EOF at rows 32/43 → return cleanly without another Home; outer timeout 90 s. | Pass |
+| test_smoke.cpp | Default launch | Owais bin Fahim | Run with no args in project root, stdin EOF → 38 papers, 82 citations, Home menu, exit 0. | Pass |
+| test_smoke.cpp | Explicit fixture directory | Owais bin Fahim | Pass absolute console8 directory, stdin EOF → 8 papers, 8 citations, exit 0. | Pass |
+| test_smoke.cpp | Immediate exit | Owais bin Fahim | Default production, input 0 → exit message, exit 0. | Pass |
+| test_smoke.cpp | Missing records file | Owais bin Fahim | Temporary directory containing only edges.csv → records.csv cannot-open diagnostic, no Home, exit 1. | Pass |
+| test_smoke.cpp | Missing edges file | Owais bin Fahim | Temporary directory containing only records.csv → edges.csv cannot-open diagnostic, no Home, exit 1. | Pass |
+| test_smoke.cpp | Too many arguments | Owais bin Fahim | Pass two directory arguments → usage on stderr, empty stdout, exit 1. | Pass |
+
+### Reproduce
+
+Run from the live project root. Each command below exited 0 on 7 December 2026 (Week 13). The first two use separate fresh Windows GCC builds with C++17, warnings enabled and warnings treated as errors.
