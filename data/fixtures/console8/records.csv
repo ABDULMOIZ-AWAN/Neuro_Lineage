@@ -1,0 +1,9 @@
+id,title,year,layer,keywords
+11,Learning from Examples,1998,1,learning
+12,Probability Basics,1998,1,probability
+21,Visual Feature Learning,2010,2,visual features
+31,Object Detection,2015,3,vision
+32,Scan Segmentation,2016,3,medical imaging
+41,Road Scene Analysis,2020,4,vehicle;object detection
+42,Lane Tracker,2021,4,vehicle
+43,Clinical Scan Analysis,2021,4,medical imaging

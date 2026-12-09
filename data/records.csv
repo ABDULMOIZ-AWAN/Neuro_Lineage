@@ -1,0 +1,39 @@
+id,title,year,layer,keywords
+101,Learning representations by back-propagating errors,1986,1,neural networks;training
+102,Adaptive Subgradient Methods for Online Learning and Stochastic Optimization,2011,1,optimization;training
+103,Adam: A Method for Stochastic Optimization,2014,1,optimization;training
+104,Some methods of speeding up the convergence of iteration methods,1964,1,optimization;training
+105,Regression Shrinkage and Selection via the Lasso,1996,1,regularization;regression
+106,Support-vector networks,1995,1,classification;pattern recognition
+107,Random Forests,2001,1,ensembles;classification
+108,Practical Bayesian Optimization of Machine Learning Algorithms,2012,1,optimization;hyperparameters
+201,Optimization Methods for Large-Scale Machine Learning,2016,2,optimization;learning
+202,A Survey of Optimization Methods from a Machine Learning Perspective,2019,2,optimization;training
+203,Descending through a Crowded Valley – Benchmarking Deep Learning Optimizers,2020,2,optimization;learning
+204,Lookahead Optimizer: k steps forward 1 step back,2019,2,optimization;training
+205,AdaBelief Optimizer: Adapting Stepsizes by the Belief in Observed Gradients,2020,2,optimization;generalization
+206,Dropout: A Simple Way to Prevent Neural Networks from Overfitting,2014,2,regularization;neural networks
+207,Decoupled Weight Decay Regularization,2017,2,regularization;weight decay
+208,Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift,2015,2,normalization;training
+209,Practical Recommendations for Gradient-Based Training of Deep Architectures,2012,2,training;hyperparameters
+210,Simple and Scalable Predictive Uncertainty Estimation using Deep Ensembles,2016,2,ensembles;uncertainty
+301,Review: Deep Learning in Electron Microscopy,2020,3,computer vision;learning
+302,Pyramid Adversarial Training Improves ViT Performance,2021,3,transformer;training
+303,Systematic Evaluation of Convolution Neural Network Advances on the ImageNet,2016,3,cnn;classification
+304,EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks,2019,3,cnn;classification
+305,Densely Connected Convolutional Networks,2016,3,cnn;classification
+306,Wide Residual Networks,2016,3,cnn;classification
+307,Pyramid Scene Parsing Network,2016,3,segmentation;computer vision
+308,TransMIL: Transformer based Correlated Multiple Instance Learning for Whole Slide Image Classification,2021,3,medical imaging;classification
+309,Swin Transformer: Hierarchical Vision Transformer using Shifted Windows,2021,3,transformer;detection
+310,Encoder-Decoder with Atrous Separable Convolution for Semantic Image Segmentation (DeepLabv3+),2018,3,segmentation;computer vision
+401,Attention-based efficient robot grasp detection network,2023,4,robotics;detection;neural networks
+402,Detecting Transitions from Stability to Instability in Robotic Grasping Based on Tactile Perception,2024,4,robotics;detection
+403,When Transformer Meets Robotic Grasping: Exploits Context for Efficient Grasp Detection,2022,4,robotics;detection;transformer
+404,Multi-Task Visual Perception for Object Detection and Semantic Segmentation in Intelligent Driving,2024,4,self-driving;detection;segmentation
+405,Depth Adaption SegNet for RGB-T Segmentation,2026,4,self-driving;segmentation
+406,Gated-SCNN: Gated Shape CNNs for Semantic Segmentation,2019,4,self-driving;segmentation
+407,A Hierarchical Information Extraction Method for Large-Scale Centralized Photovoltaic Power Plants Based on Multi-Source Remote Sensing Images,2022,4,energy;remote sensing
+408,High-Performance Segmentation of Power Lines in Aerial Images Using a Wavelet-Guided Hybrid Transformer Network,2026,4,energy;remote sensing;segmentation
+409,A patient-aware benchmarking of CNN and transformer architectures for breast cancer histopathology classification,2026,4,medical imaging;classification
+410,SegMarsViT: Lightweight Mars Terrain Segmentation Network for Autonomous Driving in Planetary Exploration,2022,4,self-driving;segmentation;computer vision
