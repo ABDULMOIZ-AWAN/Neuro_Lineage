@@ -24,14 +24,16 @@ class HashTable : public RecordIndex {
     int hash(int id) const { return id % m; }
 
 public:
-    explicit HashTable(int tableSize);
+    explicit HashTable(int tableSize);  // default use 101; size 1 or 2 forces collisions
     ~HashTable();
     HashTable(const HashTable&) = delete;
     HashTable& operator=(const HashTable&) = delete;
 
     bool insert(int id, ListNode* node) override;  // false if id already present
     ListNode* find(int id) const override;         // null if absent
+    LookupResult lookup(int id) const override;
     int size() const;
+    int bucketLength(int b) const;        // shows the forced collision
 };
 
 #endif

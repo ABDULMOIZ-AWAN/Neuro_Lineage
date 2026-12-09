@@ -45,6 +45,38 @@ int main() {
         CHECK(index.find(1) == first);
     }
     {
+        std::cout << "Case: two papers in the only bucket\n";
+        HashTable index(1);
+        ListNode* one = list.findById(1);
+        ListNode* two = list.findById(2);
+        // Both colliding IDs remain accessible through bucket zero.
+        CHECK(index.insert(1, one));
+        CHECK(index.insert(2, two));
+        CHECK(index.lookup(1).bucket == 0 && index.lookup(2).bucket == 0);
+        CHECK(index.bucketLength(0) == 2);
+        CHECK(index.find(1) == one && index.find(2) == two);
+    }
+    {
+        std::cout << "Case: append order and populated-chain miss\n";
+        HashTable index(3);
+        const int ids[] = {11, 14, 17};
+        for (int id : ids) {
+            // Each ID has remainder two when divided by three.
+            CHECK(index.insert(id, paper(list, id)));
+        }
+        for (int i = 0; i < 3; ++i) {
+            const LookupResult hit = index.lookup(ids[i]);
+            // Head, middle and tail require one, two and three comparisons.
+            CHECK(hit.node == list.findById(ids[i]));
+            CHECK(hit.bucket == 2 && hit.chainLength == 3);
+            CHECK(hit.examined == i + 1);
+        }
+        const LookupResult miss = index.lookup(20);
+        // A colliding absent ID exhausts the chain.
+        CHECK(index.find(20) == nullptr && miss.node == nullptr);
+        CHECK(miss.bucket == 2 && miss.chainLength == 3 && miss.examined == 3);
+    }
+    {
         std::cout << "Case: list node survives index destruction\n";
         ListNode* saved = list.first();
         {
