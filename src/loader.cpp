@@ -101,7 +101,7 @@ int loadRecords(const std::string& path, RecordList& list, RecordIndex* index, L
     while (input.next(row)) {
         Record record{};
         std::string error = parseRecord(row, columns, record);
-        if (error.empty() && list.findById(record.id)) {
+        if (error.empty() && lookup(list, index, record.id)) {
             error = "duplicate paper ID " + std::to_string(record.id);
         }
         if (!error.empty()) {
@@ -109,7 +109,10 @@ int loadRecords(const std::string& path, RecordList& list, RecordIndex* index, L
             continue;
         }
         record.idx = list.size();
-        list.insertTail(record);
+        ListNode* node = list.insertTail(record);
+        if (index && !index->insert(record.id, node)) {
+            return fail(path, "index disagrees with lookup; discard incomplete catalogue");
+        }
         ++stats.recordsLoaded;
     }
     return input.failed() ? fail(path, "read error") : stats.recordsLoaded;

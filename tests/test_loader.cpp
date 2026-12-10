@@ -81,6 +81,5 @@ int main() {
         CHECK(loadRecords(fixtures + "toy6_edges.csv", list, nullptr, stats) == -1);
         CHECK(list.size() == 0);
     }
-    // List-scan loader suite before index wiring.
     return checkSummary();
 }
