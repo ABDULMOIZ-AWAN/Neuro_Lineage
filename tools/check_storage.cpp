@@ -119,6 +119,23 @@ void checkFileErrors(const fs::path& dir) {
     CHECK(loadEdges(file, list, nullptr, nullptr, 0, stats) == 0 && stats.edgesRejected == 0);
 }
 
+// Simulate a borrowed index reporting a miss and then refusing the new node.
+void checkFatalInsert(const fs::path& dir) {
+    struct RefusingIndex : RecordIndex {
+        ListNode* find(int) const override { return nullptr; }
+        bool insert(int, ListNode*) override { return false; }
+    };
+    RecordList list;
+    RefusingIndex index;
+    LoadStats stats{};
+    Capture log;
+    const auto file = (dir / "records.csv").string();
+    writeFile(file, "id,title,year,layer\n7,First,2000,1\n8,Unreached,2001,2\n");
+    CHECK(loadRecords(file, list, &index, stats) == -1);
+    CHECK(log.has(file + ": index disagrees with lookup; discard incomplete catalogue"));
+    CHECK(list.size() == 1 && list.first() && list.first()->rec.id == 7);
+    CHECK(stats.recordsLoaded == 0 && stats.recordsRejected == 0);
+}
 
 void checkProduction() {
     RecordList list;
@@ -191,6 +208,7 @@ int main(int argc, char* argv[]) {
     checkLongList();
     checkRecovery(argv[1]);
     checkFileErrors(argv[1]);
+    checkFatalInsert(argv[1]);
     checkFiveColumns(argv[1]);
     checkProduction();
     for (const char* name : {"records.csv", "edges.csv", "another.csv"}) {

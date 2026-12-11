@@ -1,20 +1,10 @@
 // Component owner: Owais bin Fahim (startup integration).
 #include "console.h"
-#include "record_index.h"
+#include "hash_table.h"
 
 #include <filesystem>
 #include <iostream>
 #include <memory>
-
-namespace {
-class ListFallbackIndex : public RecordIndex {
-    const RecordList& list;
-public:
-    explicit ListFallbackIndex(const RecordList& papers) : list(papers) {}
-    ListNode* find(int id) const override { return list.findById(id); }
-    bool insert(int, ListNode*) override { return true; }
-};
-}
 
 int main(int argc, char* argv[]) {
     if (argc > 2) {
@@ -27,8 +17,9 @@ int main(int argc, char* argv[]) {
     std::cout << "Loading dataset: " << directory.string() << '\n';
 
     RecordList papers;
+    HashTable index(101);
     LoadStats stats{};
-    const int paperCount = loadRecords(recordsPath, papers, nullptr, stats);
+    const int paperCount = loadRecords(recordsPath, papers, &index, stats);
     if (paperCount < 0) {
         std::cerr << "Stopped loading records from " << recordsPath << '\n';
         return 1;
@@ -39,7 +30,7 @@ int main(int argc, char* argv[]) {
         return 1;
     }
     auto edges = std::make_unique<EdgePair[]>(capacity);
-    const int edgeCount = loadEdges(edgesPath, papers, nullptr, edges.get(), capacity, stats, LaterYear::reject);
+    const int edgeCount = loadEdges(edgesPath, papers, &index, edges.get(), capacity, stats, LaterYear::reject);
     if (edgeCount < 0) {
         std::cerr << "Stopped loading edges from " << edgesPath << '\n';
         return 1;
@@ -47,7 +38,6 @@ int main(int argc, char* argv[]) {
     std::cout << "Accepted papers: " << paperCount << " | Accepted citations: " << edgeCount
               << "\nRejected record rows: " << stats.recordsRejected
               << " | Rejected edge rows: " << stats.edgesRejected << '\n';
-    ListFallbackIndex index(papers);
     runConsole(std::cin, std::cout, directory.string(), papers, index, edges.get(), edgeCount, nullptr);
     return 0;
 }
