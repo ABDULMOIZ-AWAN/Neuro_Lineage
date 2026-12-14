@@ -2,7 +2,9 @@
 #include "console.h"
 #include "console_ui.h"
 #include "ranking.h"
+#include "hash_table.h"
 #include "title_search.h"
+#include "timing_snapshot.h"
 #include <iostream>
 #include <algorithm>
 #include <memory>
@@ -60,3 +62,4 @@ private:
 
 // Initial Explorer actions before Top K, diagnostics and graph integration.
 // Added Explorer::mostCited (Top K) console action.
+// Added lookup diagnostics and collision demonstration.
