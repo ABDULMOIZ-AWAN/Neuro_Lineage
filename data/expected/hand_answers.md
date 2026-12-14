@@ -57,6 +57,29 @@ These reference calculations use the ID and year columns of [records.csv](../rec
 
 ### Outgoing BFS from 410
 
+**Graph component owner — Abdullah Sethi. Worksheet calculation — Abdul Moiz.**
+
+Start with queue [410], distance 0 and no parent. Remove from the front. For each outgoing citation in ascending target ID order, mark a newly discovered paper when it enters the queue, assign distance one greater than its parent's and record that parent. A previously discovered paper keeps its first parent.
+
+| Queue before    | Remove | Outgoing target (edge line)     | Newly discovered (ID, distance, parent)     | Already discovered | Queue after     |
+| --------------- | -----: | ------------------------------- | ------------------------------------------- | ------------------ | --------------- |
+| [410]           |    410 | 307 (L83), 309 (L82), 310 (L81) | (307, 1, 410), (309, 1, 410), (310, 1, 410) | —                 | [307, 309, 310] |
+| [307, 309, 310] |    307 | 208 (L46)                       | (208, 2, 307)                               | —                 | [309, 310, 208] |
+| [309, 310, 208] |    309 | 207 (L48)                       | (207, 2, 309)                               | —                 | [310, 208, 207] |
+| [310, 208, 207] |    310 | 208 (L49)                       | —                                          | 208                | [208, 207]      |
+| [208, 207]      |    208 | 102 (L24)                       | (102, 3, 208)                               | —                 | [207, 102]      |
+| [207, 102]      |    207 | 102 (L22), 103 (L23)            | (103, 3, 207)                               | 102                | [102, 103]      |
+| [102, 103]      |    102 | —                              | —                                          | —                 | [103]           |
+| [103]           |    103 | —                              | —                                          | —                 | []              |
+
+In ascending ID order within each hop, the groups are **1:** {307, 309, 310}, **2:** {207, 208}, **3:** {102, 103}. The queue removes 208 first at hop 2 because its parent 307 comes before 309. Removing the start gives seven reachable papers, **{102, 103, 207, 208, 307, 309, 310}**.
+
+Tracing parents backward gives 102 ← 208 ← 307 ← 410. Reversing the chain gives the three-edge shortest path **410 → 307 → 208 → 102** (L83, L46, L24). Paper 207 also cites 102, but 102 already has its distance and parent when 207 leaves the queue.
+
+DFS with the same neighbour order visits **410, 307, 208, 102, 309, 207, 103, 310**. It first follows 307 through 208 to 102, then backtracks to 410. The branch through 309 and 207 skips the visited 102 and adds 103. Finally, 310 points back to the visited 208. Both traversals reach the same seven other papers.
+
+### Direct citation tally and Top 5
+
 **Ranking component owner — Faeza Aamir**
 
 Initialize one counter to zero for each of the 38 record IDs. Read all 82 pairs on L2–L83. Both endpoints occur in the catalogue, every pair is unique, the two endpoints differ and the source year is at least the target year. For each pair add one to the target counter. Each citing ID and line in the last column contributes exactly one to that row.
@@ -118,3 +141,27 @@ Rank by descending count, then ascending publication year, then ascending paper 
 
 All remaining papers have at most five citations. **Top 5 (ID, count): (103, 9), (102, 8), (208, 8), (206, 6), (305, 6).**
 
+### Production cross-check, 8 December 2026 (Week 14)
+
+Both production answers match the expected values in the integration test. The following check used the frozen CSV rows and ran independently of the C++ graph and ranking implementations.
+
+- **Reachability from paper 410.** Worksheet assignment: Abdul Moiz. Reviewer assignment: Faeza Aamir. Starting with 410, each pass through the edge rows selected the targets cited by the previous layer and removed papers already reached. The three new layers were {307, 309, 310}, {207, 208} and {102, 103}. A fourth pass added no papers. All seven IDs and their distances matched the test.
+- **Top 5.** Worksheet assignment: Faeza Aamir. Reviewer assignment: Abdullah Sethi. Counting one vote for the cited ID in each of the 82 rows and sorting the 38 papers by citation count, year and ID gave **103 (9), 102 (8), 208 (8), 206 (6), 305 (6)**. All five IDs and counts matched the test.
+
+The automated cross-check ran in Week 14 (8 December to 14 December 2026). The team separately reports completing its hand checks. [Integration test](../../tests/test_integration.cpp)
+
+### Comparison and member verification
+
+**Integration component owner — Owais bin Fahim**
+
+The hop groups, reachable set, parent path and ordered Top 5 agree with the supplied references. The [course integration test](../../tests/test_integration.cpp) checks membership and depths irrespective of order within a hop, checks each edge and parent on the path to 102, and checks every Top 5 ID and count on the same load. The separate [integration driver](../../tools/check_integration.cpp) checks the reachable set and ranked result. [Executable results](../../docs/test_plan.md#results-by-file)
+
+The table records the review split supplied by the team. For the two production results, the team workflow also calls for a second independent worksheet. On 8 December 2026 (Week 14) the team identified Abdullah Sethi for the second BFS calculation and Faeza Aamir for Top 5. The team confirms that Faeza repeated her own Top 5 tally. The second-member calculation remains open.
+
+| Worksheet                                           | Computed by (assigned owner) | Verified by (assigned reviewer) | Second independent calculation for production |
+| --------------------------------------------------- | ---------------------------- | ------------------------------- | --------------------------------------------- |
+| Toy6 and Sample20 citation counts and ranking       | Mohammed Abdullah            | Abdullah Sethi                  | owais-bin-faheem                              |
+| Toy6 traversals and cycle fixture                   | Abdullah Sethi               | Abdul Moiz                      | Faeza Aamir                                   |
+| Sample20 outgoing, incoming and isolated-paper BFS  | Abdullah Sethi               | Abdul Moiz                      | mohammad abdullah                             |
+| Production BFS from 410 and DFS reachable-set check | Abdul Moiz                   | Faeza Aamir                     | Abdullah Sethi                                |
+| Production citation tally and Top 5                 | Faeza Aamir                  | Abdullah Sethi                  | owais-bin-faheem                              |
