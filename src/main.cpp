@@ -1,6 +1,7 @@
 // Component owner: Owais bin Fahim (startup integration).
 #include "console.h"
 #include "hash_table.h"
+#include "graph.h"
 
 #include <filesystem>
 #include <iostream>
@@ -38,6 +39,17 @@ int main(int argc, char* argv[]) {
     std::cout << "Accepted papers: " << paperCount << " | Accepted citations: " << edgeCount
               << "\nRejected record rows: " << stats.recordsRejected
               << " | Rejected edge rows: " << stats.edgesRejected << '\n';
-    runConsole(std::cin, std::cout, directory.string(), papers, index, edges.get(), edgeCount, nullptr);
+    Graph graph(papers.size());
+    for (auto* node = papers.first(); node; node = node->next) graph.setNode(node->rec.idx, node);
+    for (int i = 0; i < edgeCount; ++i) {
+        const auto* source = index.find(edges[i].fromId);
+        const auto* target = index.find(edges[i].toId);
+        if (!source || !target || !graph.addEdge(source->rec.idx, target->rec.idx)) {
+            std::cerr << "Cannot build graph for accepted citation "
+                      << edges[i].fromId << " -> " << edges[i].toId << '\n';
+            return 1;
+        }
+    }
+    runConsole(std::cin, std::cout, directory.string(), papers, index, edges.get(), edgeCount, &graph);
     return 0;
 }
