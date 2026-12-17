@@ -97,6 +97,8 @@ void categoryChecks() {
 int main() {
     inputChecks();
     titleChecks();
+    rowChecks("Search results for \"Detection\"", "title search");
     rowChecks("Paper catalogue", "Home");
+    categoryChecks();
     return checkSummary();
 }
