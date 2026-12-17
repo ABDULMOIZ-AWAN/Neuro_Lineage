@@ -29,6 +29,7 @@ void Graph::setNode(int i, ListNode* node) {
 }
 bool Graph::addEdge(int from, int to) {
     if (!nodeAt(from) || !nodeAt(to) || from == to) return false;
+    // Both lists stay in ascending paper-ID order, independent of CSV order.
     auto slot = [&](AdjNode** link, int destination) {
         const int id = nodeAt(destination)->rec.id;
         while (*link && nodeAt((*link)->to)->rec.id < id) link = &(*link)->next;

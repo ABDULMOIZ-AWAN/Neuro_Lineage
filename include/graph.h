@@ -5,7 +5,7 @@
 #include "linked_list.h"
 #include "int_queue.h"
 
-// Component 3: graph with adjacency lists.
+// Component 3: graph with out and in adjacency lists.
 struct AdjNode {
     int to;
     AdjNode* next;

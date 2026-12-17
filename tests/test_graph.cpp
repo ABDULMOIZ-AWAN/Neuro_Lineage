@@ -94,6 +94,5 @@ int main() {
         CHECK(queue.pop(out) && out == 30);
         CHECK(!queue.pop(out));
     }
-    // Graph traversal suite before console query checks.
     return checkSummary();
 }
