@@ -1,0 +1,7 @@
+# Mohammed Abdullah — Validation, lookup and hashing
+
+My component is the hash index and the validation side of the CSV loader. The index looks up the original list node by paper ID and uses separate chains for IDs that land in the same bucket. Validation rejects duplicate IDs and citations with an unknown endpoint. My test responsibilities cover these cases, and my timing comparison measures hash lookup against a scan of the same list.
+
+[hash_table.cpp](../../src/hash_table.cpp) · [loader.cpp](../../src/loader.cpp) · [test_hash.cpp](../../tests/test_hash.cpp) · [test_loader.cpp](../../tests/test_loader.cpp) · [timing.cpp](../../timing/timing.cpp)
+
+CMS ID: 543896

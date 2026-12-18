@@ -14,3 +14,8 @@ Each size uses consecutive positive IDs in a fresh tail-appended list. The hash 
 The list mean grew from 73.86 to 424,460.70 ns. The hash mean grew from 9.14 to 71.26 ns even though each lookup examined at most two entries. The relative trend agrees with linear scan versus expected constant probe count at fixed load. The elapsed times do not scale exactly with probe count. The working set grows and these timings include memory access and scheduling effects. The experiment covers uniformly distributed successful lookups on this host. The live collection uses 101 buckets for 38 papers.
 
 ```powershell
+g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Iinclude timing/timing.cpp src/linked_list.cpp src/hash_table.cpp -o timing_bin.exe
+.\timing_bin.exe
+```
+
+On Linux run `make timing && ./timing_bin`. A repeat produces fresh numbers. Diagnostics 3 displays the recorded run embedded in `include/timing_snapshot.h` from any dataset directory. The walkthrough regression compares the displayed table with the submission documents.
