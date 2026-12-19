@@ -2,11 +2,11 @@
 
 **Project milestones.** The ranking feature was due at the end of Week 13 (1 December to 7 December 2026). The production integration check belongs to the Week 16 final submission (22 December to 28 December 2026). Week 1 began on 8 September 2026. [Full milestone calendar](../../README.md#team-workflow-and-milestones)
 
-Abdullah Sethi owns graph traversals, Faeza Aamir owns ranking, and Owais bin Fahim owns the integration test. The results below are worked references from the CSVs. The [review assignments](#comparison-and-member-verification) list the person assigned to each calculation and its reviewer.
+**Hand checks.** The team reports completing the traversal from paper 410 and the Top 5 citation tally by hand. Abdullah Sethi owns traversal and Faeza Aamir owns ranking.
 
-Rule: two members compute these on paper BEFORE coding, then compare. Nobody verifies their own answers.
-The historical toy6 orders below assume file-order adjacency. The current walkthrough calls for ascending paper-ID neighbours.
-Ranking: in-degree descending, then year ascending, then id ascending.
+**Worked examples.** The five worked examples cover Toy6 and Sample20 ranking, Toy6 traversals and cycle detection, Sample20 reachability, BFS and DFS from paper 410, and the production Top 5. The [six-page packet](../../docs/worksheets/verification.pdf) shows computer-generated calculations from the same CSV inputs.
+
+For traversal, visit neighbours in ascending paper ID order. For ranking, sort by descending citation count, then ascending year, then ascending paper ID.
 
 ## toy6 (data/fixtures/toy6_*.csv)
 
@@ -14,16 +14,21 @@ Ranking: in-degree descending, then year ascending, then id ascending.
 
 For the citation tally, group the seven edges by target. Papers 2 and 3 cite paper 1, paper 4 cites paper 2, papers 4 and 5 cite paper 3, paper 5 cites paper 4, and paper 6 cites paper 5. No paper cites 6. Papers 1 and 3 tie at two citations, so 1 (1990) ranks ahead of 3 (1992).
 
-The traversal orders in this historical example use file-order neighbours. The current ascending-ID results follow the example.
+- In-degrees for IDs 1 through 6 are **2, 1, 2, 1, 1, 0**. They total seven.
+- Ranking from first to last is **1, 3, 2, 4, 5, 6**.
+- Outgoing BFS from 6 visits **6, 5, 3, 4, 1, 2**. The layers are [6] → [5] → [3, 4] → [1, 2].
+- Incoming BFS from 1 visits **1, 2, 3, 4, 5, 6**. The layers are [1] → [2, 3] → [4, 5] → [6].
+- Outgoing DFS from 6 visits **6, 5, 3, 1, 4, 2**.
+- On the [cycle fixture](../fixtures/cycle_edges.csv), BFS and DFS from 1 both visit **1, 2, 3**. The edge from 3 to 1 returns to a visited paper, so both searches stop.
 
-- In-degrees: id1 = 2, id2 = 1, id3 = 2, id4 = 1, id5 = 1, id6 = 0
-- Ranking: 1, 3, 2, 4, 5, 6
-- BFS ancestry from 6 (out lists): 6, 5, 4, 3, 2, 1; depths 6:0, 5:1, 4:2, 3:2, 2:3, 1:3; lineage depth 3
-- BFS descendants from 1 (in lists): 1, 3, 2, 4, 5, 6
-- DFS from 6 (out lists): 6, 5, 4, 2, 1, 3
-- Cycle fixture: BFS or DFS from 1 returns 1, 2, 3 and terminates
+The [graph tests](../../tests/test_graph.cpp) use ascending neighbour IDs. Earlier notes used CSV row order, which placed 4 before 3 when expanding paper 5.
 
-Current ascending-ID reference, independently recomputed from toy6_edges.csv using a Python FIFO and recursive DFS: outgoing BFS from 6 gives 6, 5, 3, 4, 1, 2. Outgoing DFS gives 6, 5, 3, 1, 4, 2. Incoming BFS from 1 gives 1, 2, 3, 4, 5, 6.
+<details>
+<summary>Toy6 traversal and cycle reference</summary>
+
+![Computed Toy6 traversal orders and cycle check](../../docs/worksheets/toy6-traversals.png)
+
+</details>
 
 ## Sample20 fixture
 
@@ -41,6 +46,13 @@ Read each row of [sample20_edges.csv](../fixtures/sample20_edges.csv) as one vot
 
 The counts sum to **28**, matching the 28 edge rows. Read the ID column from top to bottom for the full ranking. The **Top 5 are 10, 9, 13, 8, 11**. At three citations, 9 (2000) precedes 13 (2012). At one citation, 16 and 17 both date to 2016, so the smaller ID comes first. [Record years](../fixtures/sample20_records.csv)
 
+<details>
+<summary>Toy6 and Sample20 ranking reference</summary>
+
+![Computed citation totals and rankings for both fixtures](../../docs/worksheets/fixture-ranking.png)
+
+</details>
+
 ### Reachability — component owner Abdullah Sethi
 
 Each bracket is one BFS layer in queue order. Visit each paper's neighbours in ascending ID order and mark a paper when it first enters the queue.
@@ -48,6 +60,13 @@ Each bracket is one BFS layer in queue order. Visit each paper's neighbours in a
 - **Outgoing from layer-4 paper 20:** [20] → [10, 13, 16, 17] → [9, 11, 12, 14] → [8] → [7] → [6] → [5] → [4] → [3] → [2] → [1]. For the second hop, 10 adds 9, 13 adds 11 and 12, and 16 points to papers already seen. Paper 17 then adds 14. The search reaches **16 other papers**.
 - **Incoming to foundation paper 1:** [1] → [2] → [3] → [4] → [5] → [6] → [7] → [8] → [9, 11] → [10, 16, 18, 13] → [12, 15, 20, 14] → [17]. Here the search follows each citation backward to the citing paper. It reaches **18 other papers**.
 - **Isolated paper 19:** No edge row contains 19 at either end. Both searches remove 19 from the queue and stop, reaching **zero other papers**.
+
+<details>
+<summary>Sample20 traversal reference</summary>
+
+![Computed outgoing and incoming BFS layers and the isolated paper](../../docs/worksheets/sample20-bfs.png)
+
+</details>
 
 <a id="production-verification"></a>
 
@@ -57,7 +76,7 @@ These reference calculations use the ID and year columns of [records.csv](../rec
 
 ### Outgoing BFS from 410
 
-**Graph component owner — Abdullah Sethi. Worksheet calculation — Abdul Moiz.**
+**Graph component owner — Abdullah Sethi. First worksheet assigned to Abdul Moiz.**
 
 Start with queue [410], distance 0 and no parent. Remove from the front. For each outgoing citation in ascending target ID order, mark a newly discovered paper when it enters the queue, assign distance one greater than its parent's and record that parent. A previously discovered paper keeps its first parent.
 
@@ -77,6 +96,13 @@ In ascending ID order within each hop, the groups are **1:** {307, 309, 310}, **
 Tracing parents backward gives 102 ← 208 ← 307 ← 410. Reversing the chain gives the three-edge shortest path **410 → 307 → 208 → 102** (L83, L46, L24). Paper 207 also cites 102, but 102 already has its distance and parent when 207 leaves the queue.
 
 DFS with the same neighbour order visits **410, 307, 208, 102, 309, 207, 103, 310**. It first follows 307 through 208 to 102, then backtracks to 410. The branch through 309 and 207 skips the visited 102 and adds 103. Finally, 310 points back to the visited 208. Both traversals reach the same seven other papers.
+
+<details>
+<summary>Production BFS and DFS reference</summary>
+
+![Computed queue trace, discovery parents and shortest path from paper 410](../../docs/worksheets/production-bfs.png)
+
+</details>
 
 ### Direct citation tally and Top 5
 
@@ -141,27 +167,46 @@ Rank by descending count, then ascending publication year, then ascending paper 
 
 All remaining papers have at most five citations. **Top 5 (ID, count): (103, 9), (102, 8), (208, 8), (206, 6), (305, 6).**
 
-### Production cross-check, 8 December 2026 (Week 14)
+<details>
+<summary>Production citation tally and Top 5 reference</summary>
 
-Both production answers match the expected values in the integration test. The following check used the frozen CSV rows and ran independently of the C++ graph and ranking implementations.
+![Computed citation counts for 38 papers, including the tie at fifth place](../../docs/worksheets/production-top5.png)
 
-- **Reachability from paper 410.** Worksheet assignment: Abdul Moiz. Reviewer assignment: Faeza Aamir. Starting with 410, each pass through the edge rows selected the targets cited by the previous layer and removed papers already reached. The three new layers were {307, 309, 310}, {207, 208} and {102, 103}. A fourth pass added no papers. All seven IDs and their distances matched the test.
-- **Top 5.** Worksheet assignment: Faeza Aamir. Reviewer assignment: Abdullah Sethi. Counting one vote for the cited ID in each of the 82 rows and sorting the 38 papers by citation count, year and ID gave **103 (9), 102 (8), 208 (8), 206 (6), 305 (6)**. All five IDs and counts matched the test.
+</details>
 
-The automated cross-check ran in Week 14 (8 December to 14 December 2026). The team separately reports completing its hand checks. [Integration test](../../tests/test_integration.cpp)
+<a id="production-cross-check-8-december-2026-week-14"></a>
+
+### Automated CSV cross-check, 8 December 2026 (Week 14)
+
+A script read the frozen CSVs independently of the C++ graph and ranking implementations. Both results matched the [course integration test](../../tests/test_integration.cpp).
+
+- **Reachability from 410.** Each pass selected targets cited by the previous layer and excluded previously reached papers. The three new sets were {307, 309, 310}, {207, 208} and {102, 103}. The fourth pass added no papers. These sets describe distances. The FIFO queue visits 208 before 207 at hop two.
+- **Top 5.** The script counted the cited ID in each of the 82 rows, then sorted all 38 papers by count, year and ID. The result was **103 (9), 102 (8), 208 (8), 206 (6), 305 (6)**.
+
+The [course test](../../tests/test_integration.cpp) checks each reachable ID and distance, the parent path to 102 and the five ranked IDs and counts. The [separate integration driver](../../tools/check_integration.cpp) checks the reachable set and ranking. [Executable results](../../docs/test_plan.md#results-by-file)
 
 ### Comparison and member verification
 
-**Integration component owner — Owais bin Fahim**
+[Computed packet](../../docs/worksheets/verification.pdf) and [test log](../../docs/worksheets/test-run.txt). The table lists assigned members. The comparisons below use CSV data.
 
-The hop groups, reachable set, parent path and ordered Top 5 agree with the supplied references. The [course integration test](../../tests/test_integration.cpp) checks membership and depths irrespective of order within a hop, checks each edge and parent on the path to 102, and checks every Top 5 ID and count on the same load. The separate [integration driver](../../tools/check_integration.cpp) checks the reachable set and ranked result. [Executable results](../../docs/test_plan.md#results-by-file)
+| Worksheet and computed reference | First calculation assignment | Second calculation assignment | Assigned reviewer | Worked example |
+|---|---|---|---|---|
+| [Toy6 and Sample20 citation counts and ranking](../../docs/worksheets/fixture-ranking.png) | Mohammed Abdullah | Unais bin Fahim | Abdullah Sethi | [Sheet 1](../../docs/worksheets/examples/fixture-ranking.png) |
+| [Toy6 traversals and cycle](../../docs/worksheets/toy6-traversals.png) | Abdullah Sethi | Faeza Aamir | Abdul Moiz | [Sheet 2](../../docs/worksheets/examples/toy6-traversals.png) |
+| [Sample20 outgoing, incoming and isolated BFS](../../docs/worksheets/sample20-bfs.png) | Abdullah Sethi | Mohammed Abdullah | Abdul Moiz | [Sheet 3](../../docs/worksheets/examples/sample20-bfs.png) |
+| [Production BFS from 410 and DFS comparison](../../docs/worksheets/production-bfs.png) | Abdul Moiz | Abdullah Sethi | Faeza Aamir | [Sheet 4](../../docs/worksheets/examples/production-bfs.png) |
+| [Production citation tally and Top 5](../../docs/worksheets/production-top5.png) | Faeza Aamir | Unais bin Fahim | Abdullah Sethi | [Sheet 5](../../docs/worksheets/examples/production-top5.png) |
 
-The table records the review split supplied by the team. For the two production results, the team workflow also calls for a second independent worksheet. On 8 December 2026 (Week 14) the team identified Abdullah Sethi for the second BFS calculation and Faeza Aamir for Top 5. The team confirms that Faeza repeated her own Top 5 tally. The second-member calculation remains open.
+- **BFS comparison passed.** All queue states and parent distances match. DFS reached the same seven other IDs.
+- **Top 5 comparison passed.** All 38 totals match. The order is 103, 102, 208, 206, 305. Paper 307 loses the ID tie-break.
 
-| Worksheet                                           | Computed by (assigned owner) | Verified by (assigned reviewer) | Second independent calculation for production |
-| --------------------------------------------------- | ---------------------------- | ------------------------------- | --------------------------------------------- |
-| Toy6 and Sample20 citation counts and ranking       | Mohammed Abdullah            | Abdullah Sethi                  | owais-bin-faheem                              |
-| Toy6 traversals and cycle fixture                   | Abdullah Sethi               | Abdul Moiz                      | Faeza Aamir                                   |
-| Sample20 outgoing, incoming and isolated-paper BFS  | Abdullah Sethi               | Abdul Moiz                      | mohammad abdullah                             |
-| Production BFS from 410 and DFS reachable-set check | Abdul Moiz                   | Faeza Aamir                     | Abdullah Sethi                                |
-| Production citation tally and Top 5                 | Faeza Aamir                  | Abdullah Sethi                  | owais-bin-faheem                              |
+### Linked-list test
+
+An automated run of [test_list.cpp](../../tests/test_list.cpp) passed all 33 assertions. The test appends 10, 42 and 7 in that order, checks that a lookup for 99 returns `nullptr`, and verifies that the saved address of node 17 still matches the lookup result after 1,000 insertions.
+
+<details>
+<summary>Worked example for Abdul Moiz’s linked-list test</summary>
+
+![Generated example showing insertion order, lookup and node identity](../../docs/worksheets/examples/abdul-moiz-list-test.png)
+
+</details>

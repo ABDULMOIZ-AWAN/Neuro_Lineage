@@ -19,7 +19,7 @@ Abdullah Sethi, Abdul Moiz and Faeza Aamir collected the production dataset and 
 - On 5 December 2026 (Week 13) the live CSV rows and order were compared again with the workbook sheets and matched exactly; all active edge pairs matched `VERIFIED` rows in the log.
 - The workbook's `Audit report` describes several application papers as benchmark evaluations rather than evidence of deployed systems, including IDs 406, 408, 409 and 410. Do not claim real-world deployment from those benchmarks alone; consult the workbook for the individual qualifications.
 
-Each member wrote the code for their assigned component. Abdul Moiz wrote storage and record loading, Mohammed Abdullah wrote validation and hash lookup, Abdullah Sethi wrote graph traversal, Faeza Aamir wrote ranking, and Owais bin Fahim wrote testing and integration. [Component attribution](../docs/attribution.md)
+Each member wrote the code for their assigned component. Abdul Moiz wrote storage and record loading, Mohammed Abdullah wrote validation and hash lookup, Abdullah Sethi wrote graph traversal, Faeza Aamir wrote ranking, and Unais bin Fahim wrote testing and integration. [Component attribution](../docs/attribution.md)
 
 ## Layer 4 sectors in the frozen export
 

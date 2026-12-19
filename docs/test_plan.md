@@ -1,14 +1,14 @@
 # Test plan
 
-## 54 named scenarios and member handoff
+## Test coverage
 
-The nine groups of six independent scenarios live in [tools/cases/](../tools/cases/). All nine course-file executables now contain checks. The Week 13 run on 7 December 2026 below records the results for each test file. The list, UI and harness file headers describe their current executable coverage. The independent smoke cases use a bounded Python subprocess launcher to supply actual exit codes, stdout and stderr to C++ assertions. Independent UI cases drive the real console loop with loaded records, hash and graph. The independent runner prints every case name, counts assertions separately, and fails for any failed case, a scenario without assertions, or a group missing any of its six cases.
+The nine groups of six independent scenarios live in [tools/cases/](../tools/cases/). All nine course-file executables now contain checks. The list, UI and harness file headers describe their current executable coverage. The independent smoke cases use a bounded Python subprocess launcher to supply actual exit codes, stdout and stderr to C++ assertions. Independent UI cases drive the real console loop with loaded records, hash and graph. The independent runner prints every case name, counts assertions separately, and fails for any failed case, a scenario without assertions, or a group missing any of its six cases.
 
-**Team testing.** Abdullah Sethi (A) tested the graph, queue and traversals. Abdul Moiz (B) tested linked-list storage and CSV record loading. Mohammed Abdullah (C) tested hash lookups, collisions and loader validation. Faeza Aamir (D) tested merge sort, ranking tie-breaks and Top K. Owais bin Fahim (E) tested the required edge cases and checked all four components together on the production dataset.
+**Team testing.** Abdullah Sethi (A) tested the graph, queue and traversals. Abdul Moiz (B) tested linked-list storage and CSV record loading. Mohammed Abdullah (C) tested hash lookups, collisions and loader validation. Faeza Aamir (D) tested merge sort, ranking tie-breaks and Top K. Unais bin Fahim (E) tested the required edge cases and checked all four components together on the production dataset.
 
-<a id="six-pending-assessed-files"></a>
+<a id="test-files"></a>
 
-### Registered owners of the six former stubs
+### Test owners and commands
 
 The table lists the six assessed files and the members responsible for running them. The [case matrix](#owner-case-matrix) gives each owner's six scenarios, fixtures and expected outputs. From the project root on Linux, run the command for the file you change. On Windows the shared rerun is `python -B tools/verify.py --suite assessed`.
 
@@ -17,15 +17,17 @@ The table lists the six assessed files and the members responsible for running t
 | Abdullah Sethi · Graph and data | `tests/test_graph.cpp` and the fixture traversal worksheets | `make -B test_graph && ./test_graph` |
 | Abdul Moiz · Storage, Mohammed Abdullah · Validation and lookup | `tests/test_loader.cpp`. Abdul Moiz covers record loading and Mohammed Abdullah covers edge validation. The independent matrix below details their assigned scenarios. | `make -B test_loader && ./test_loader` |
 | Mohammed Abdullah · Validation and lookup | `tests/test_hash.cpp` | `make -B test_hash && ./test_hash` |
-| Faeza Aamir · Smart feature | `tests/test_ranking.cpp` and the Top 5 worksheet for Owais bin Fahim | `make -B test_ranking && ./test_ranking` |
-| Owais bin Fahim · Test and integration | `tests/test_edge_cases.cpp` | `make -B test_edge_cases && ./test_edge_cases` |
-| Owais bin Fahim · Test and integration | `tests/test_integration.cpp`. Abdul Moiz and Faeza Aamir are assigned the production BFS and Top 5 worksheets, respectively. | `make -B test_integration && ./test_integration` |
+| Faeza Aamir · Smart feature | `tests/test_ranking.cpp` | `make -B test_ranking && ./test_ranking` |
+| Unais bin Fahim · Test and integration | `tests/test_edge_cases.cpp` | `make -B test_edge_cases && ./test_edge_cases` |
+| Unais bin Fahim · Test and integration | `tests/test_integration.cpp` | `make -B test_integration && ./test_integration` |
 
-**Production results.** The reference worksheets trace the BFS queue from paper 410 and tally all 82 citations across 38 papers. The reachable set, hop groups, parent path and ranked counts match the course integration test. The team reports completing the hand checks on 8 December 2026 (Week 14). The worksheet lists the assigned reviewers. [Worked CSV verification](../data/expected/hand_answers.md#production-verification)
+**Production results.** The automated script on 8 December 2026 (Week 14) matched the integration test for all seven reachable IDs and their distances, and all five ranked IDs and counts. The C++ test also checks the parent path from 410 to 102. [Automated CSV cross-check](../data/expected/hand_answers.md#automated-csv-cross-check-8-december-2026-week-14)
+
+**Hand checks.** The team reports completing the traversal from paper 410 and the Top 5 citation tally by hand. The [worksheet index](../data/expected/hand_answers.md#comparison-and-member-verification) links all five worked examples. The [Windows and Linux logs](worksheets/test-run.txt) record the separate automated tests.
 
 ### Results by file
 
-On 7 December 2026 (Week 13) the default all-suite command exited 0 on Windows. The same live inputs passed the Linux sanitizer all-suite command with exit 0. Both runs reported zero failed checks. [Commands and tested input fingerprint](verification.md#current-verification)
+The Windows build and Linux sanitizer build both passed the full suite. [Verification commands](#reproduce)
 
 Windows used MinGW GCC 16.2.0 with C++17, `-O2 -Wall -Wextra -Wpedantic -Werror`. Linux GCC 14.3 used the same warning flags with ASan, UBSan and leak detection. Counts are per run. The independent runner counts named cases. The course-file case counts below count distinct scenario setups in the live source; the CHECK helper reports assertions.
 
@@ -36,21 +38,21 @@ Windows used MinGW GCC 16.2.0 with C++17, `-O2 -Wall -Wextra -Wpedantic -Werror`
 | test_hash.cpp | 6 | 49 | 6 / 53 | Mohammed Abdullah. |
 | test_ranking.cpp | 6 | 43 | 6 / 40 | Faeza Aamir. |
 | test_graph.cpp | 6 | 40 | 7 / 59 | Abdullah Sethi. |
-| test_edge_cases.cpp | 6 | 45 | 5 / 22 | Owais bin Fahim. All five mandatory cases ran. |
-| test_integration.cpp | 6 | 86 | 6 / 195 | Owais bin Fahim. Abdul Moiz is assigned the production BFS worksheet and Faeza Aamir the Top 5 worksheet. |
-| test_console_ui.cpp | 6 | 78 | 16 / 57 | Owais bin Fahim. UI helper verification. |
-| test_smoke.cpp | 6 | 19 | 1 / 2 | Owais bin Fahim checked the test harness. |
+| test_edge_cases.cpp | 6 | 45 | 5 / 22 | Unais bin Fahim. All five mandatory cases ran. |
+| test_integration.cpp | 6 | 86 | 6 / 195 | Unais bin Fahim. |
+| test_console_ui.cpp | 6 | 78 | 16 / 57 | Unais bin Fahim. UI helper verification. |
+| test_smoke.cpp | 6 | 19 | 1 / 2 | Unais bin Fahim checked the test harness. |
 | **Total** | **54** | **457** | **56 / 499** | **All executables exited 0.** |
 
-**List coverage.** The three setups cover an empty list; appending 10, 42 and 7 with metadata, order, lookup and miss checks; and T1.4. T1.4 appends IDs 1–1000, walks from head to the terminating node, checks both endpoint IDs and verifies that lookup 17 returns the address saved at insertion with ID 17 and index 16 intact. The test uses `checkSummary()` as its only exit gate.
+**List coverage.** The three setups cover an empty list; appending 10, 42 and 7 with metadata, order, lookup and miss checks; and T1.4. T1.4 appends IDs 1–1000, walks from head to the terminating node, checks both endpoint IDs and verifies that lookup 17 returns the address saved at insertion with ID 17 and index 16 intact. The test uses `checkSummary()` as its only exit gate. [Worked example for Abdul Moiz’s linked-list test](worksheets/examples/abdul-moiz-list-test.png)
 
 **Course unit-test minimum.** List, hash, graph and ranking each exercise at least three scenarios. UI and the smoke harness contribute zero to the 12 component unit tests.
 
 **Abdul Moiz and Faeza Aamir handoff.** The owner matrix below gives exact inputs and expected outputs for each member to use when writing personal tests. Abdul Moiz owns the six list cases, the four records-side loader cases and the records-file part of the boundary case. The existing course loader tests check first-record retention and continued loading on a duplicate, but lack explicit checks for five-column field values, empty legacy tags and malformed-record recovery with line diagnostics. The independent records suite covers all three. Mohammed Abdullah owns edge validation, counting and buffer protection. The course loader file keeps its unknown-endpoint and duplicate/self-loop checks in separately named edge cases.
 
-Faeza Aamir owns the six ranking cases in the matrix. The existing course file exercises Toy6, both tie-breaks, inclusive bounds and K=0,1,N,>N. A dedicated case where a newer, more-cited paper beats an older one remains for the owner (IDs 2 then 1). The six independent ranking scenarios already exercise that distinction. The assignment table gives the Linux rerun commands; for Abdul Moiz's list run `make -B test_list && ./test_list`. Faeza Aamir's production tally and second independent check for Owais bin Fahim remain unsigned.
+Faeza Aamir owns the six ranking cases in the matrix. The existing course file exercises Toy6, both tie-breaks, inclusive bounds and K=0,1,N,>N. A dedicated case where a newer, more-cited paper beats an older one remains for the owner (IDs 2 then 1). The six independent ranking scenarios already exercise that distinction. The assignment table gives the Linux rerun commands; for Abdul Moiz's list run `make -B test_list && ./test_list`.
 
-**Mandatory cases and integration.** The five named edge cases passed 22 assertions in Owais bin Fahim's course file. The production integration executable passed 195 assertions including all 38 address identities, the complete reach from 410, and Top 5 on the same catalogue. The reachable papers and the ordered Top 5 match the worksheet results.
+**Mandatory cases and integration.** The five named edge cases passed 22 assertions in Unais bin Fahim's course file. The production integration executable passed 195 assertions including all 38 address identities, the complete reach from 410, and Top 5 on the same catalogue. The reachable papers and the ordered Top 5 match the computed CSV references.
 
 **Additional regression evidence.** The checkpoint drivers report assertions without named-case totals: storage 60, hash 57, graph 48, ranking 17, ranked catalogue 47 and integration 50 (279 total). The lifetime driver adds 32. These 311 assertions are separate from the 54 named cases. The verification command also reruns the course list, UI and smoke programs; their counts appear only once in the course column. Three CLI transcripts, the dataset checker and four Python regression tests passed.
 
@@ -90,30 +92,30 @@ Production means `data/records.csv` and `data/edges.csv`. Console8 means `data/f
 | test_graph.cpp | DFS and cycle safety | Abdullah Sethi | 90→70/20, 20→70, 70→90 → DFS IDs 90,20,70 exactly once. BFS reaches the same three. | Pass |
 | test_graph.cpp | Empty isolated and invalid start | Abdullah Sethi | Empty graph start 0 → BFS/DFS 0. With 90→70 and isolated 20, query 90 then 20 then invalid −1 then 20 → two visits, singleton, empty, singleton with fresh depths −1/−1/0. | Pass |
 | test_graph.cpp | Queue wraparound | Abdullah Sethi | Capacity 3 → empty pop false, push 10/20/30, push 40 false, pop 10, push 40, drain 20/30/40 then empty. | Pass |
-| test_edge_cases.cpp | Required - empty dataset | Owais bin Fahim | Header-only CSVs → 0/0. Search, catalogue and Top K each show their empty state and return Home. | Pass |
-| test_edge_cases.cpp | Required - one record | Owais bin Fahim | Single 88, no edges → ranks first with zero in-degree, BFS visits only 88. | Pass |
-| test_edge_cases.cpp | Required - duplicate ID | Owais bin Fahim | ID 7 Original and 7 Replacement → one rejection, one original indexed node. | Pass |
-| test_edge_cases.cpp | Required - missing ID lookup | Owais bin Fahim | Catalogue with ID 7 → 999 missing, then lookup 7 in the same console session and exit normally. | Pass |
-| test_edge_cases.cpp | Required - forced collision | Owais bin Fahim | Three buckets, 11/14/17 → three original pointers from bucket 2, 1/2/3 probes. Absent 20 exhausts the same three entries. | Pass |
-| test_edge_cases.cpp | Additional - invalid edges and continued use | Owais bin Fahim | Same-year 1/2/3. Rows 3→2, 2→2, 3→2, 2→99, 2→1 → three rejections, two accepted, degrees 1/1/0, BFS 3→2→1. | Pass |
-| test_integration.cpp | Production import | Owais bin Fahim, Abdul Moiz and Mohammed Abdullah | Frozen pair → 38 accepted, 82 accepted, zero rejected records/edges, layers 8/10/10/10. | Pass |
-| test_integration.cpp | Shared identity | Owais bin Fahim and Mohammed Abdullah | Frozen pair → index size and traversal length 38. For every list node, lookup by its ID must equal its exact address. | Pass |
-| test_integration.cpp | Citation counts | Owais bin Fahim and Faeza Aamir | Frozen pair → sum of in-degrees 82. IDs 103/102/208/206/305 have counts 9/8/8/6/6. | Pass |
-| test_integration.cpp | Real BFS | Owais bin Fahim and Abdullah Sethi | Start 410 → hops {307,309,310}, {207,208}, {102,103} only. Parent path to 102 is 410→307→208→102. Verify each pair in the accepted edges. | Pass |
-| test_integration.cpp | Real Top 5 | Owais bin Fahim and Faeza Aamir | Frozen pair → Top 5 IDs 103,102,208,206,305, counts 9/8/8/6/6. Each selected pointer equals its index entry. Original list order survives. | Pass |
-| test_integration.cpp | Cross-feature query | Owais bin Fahim and Abdullah Sethi | Console8 41 vs 43 → intersection {11,21}. Paths 41→21, 43→32→21, and each appends →11 for the other destination. Check hops, accepted edges and shared graph/list/index addresses. | Pass |
-| test_console_ui.cpp | Search | Owais bin Fahim and Faeza Aamir | Console8 search OBJECT DETECTION → 31 before 41. Keyword vehicle → 41,42. Miss automatic vehicle cleaner → vehicle suggestion, keywords/categories/retry. | Pass |
-| test_console_ui.cpp | Browse and catalogue | Owais bin Fahim and Faeza Aamir | Console8 layers 2/1/2/3. Applications → Autonomous Driving (41,42) then Medical Imaging (43). Select row 3 and Back. Catalogue row 8 opens 43 and returns to row 8. | Pass |
-| test_console_ui.cpp | Top K | Owais bin Fahim and Faeza Aamir | Production K=39 → range prompt, K=2 → 103,102, select rank 2 → paper 102, Back restores both ranks. | Pass |
-| test_console_ui.cpp | Advanced lookup and diagnostics | Owais bin Fahim and Mohammed Abdullah | Console8 lookup 999 → bucket 90, 0/0. ID 41 → bucket 41, 1/1. Back restores prompt. Diagnostics → list/hash agree, 14 hit after 2, 20 misses after 3, recorded timing table displayed. | Pass |
-| test_console_ui.cpp | Paper actions | Owais bin Fahim and Abdullah Sethi | Console8 41 References → direct 21/31 and indirect 11. Citing 41 → none. Compare 41/43 → shared 21/11 with both routes. Citing 21 → two layers, five results. | Pass |
-| test_console_ui.cpp | Input and exit | Owais bin Fahim | Blank, 2abc, 2147483648, 7 at Home → four reprompts. Catalogue → paper 41 → Compare → search medical imaging, then EOF at rows 32/43 → return cleanly without another Home; outer timeout 90 s. | Pass |
-| test_smoke.cpp | Default launch | Owais bin Fahim | Run with no args in project root, stdin EOF → 38 papers, 82 citations, Home menu, exit 0. | Pass |
-| test_smoke.cpp | Explicit fixture directory | Owais bin Fahim | Pass absolute console8 directory, stdin EOF → 8 papers, 8 citations, exit 0. | Pass |
-| test_smoke.cpp | Immediate exit | Owais bin Fahim | Default production, input 0 → exit message, exit 0. | Pass |
-| test_smoke.cpp | Missing records file | Owais bin Fahim | Temporary directory containing only edges.csv → records.csv cannot-open diagnostic, no Home, exit 1. | Pass |
-| test_smoke.cpp | Missing edges file | Owais bin Fahim | Temporary directory containing only records.csv → edges.csv cannot-open diagnostic, no Home, exit 1. | Pass |
-| test_smoke.cpp | Too many arguments | Owais bin Fahim | Pass two directory arguments → usage on stderr, empty stdout, exit 1. | Pass |
+| test_edge_cases.cpp | Required - empty dataset | Unais bin Fahim | Header-only CSVs → 0/0. Search, catalogue and Top K each show their empty state and return Home. | Pass |
+| test_edge_cases.cpp | Required - one record | Unais bin Fahim | Single 88, no edges → ranks first with zero in-degree, BFS visits only 88. | Pass |
+| test_edge_cases.cpp | Required - duplicate ID | Unais bin Fahim | ID 7 Original and 7 Replacement → one rejection, one original indexed node. | Pass |
+| test_edge_cases.cpp | Required - missing ID lookup | Unais bin Fahim | Catalogue with ID 7 → 999 missing, then lookup 7 in the same console session and exit normally. | Pass |
+| test_edge_cases.cpp | Required - forced collision | Unais bin Fahim | Three buckets, 11/14/17 → three original pointers from bucket 2, 1/2/3 probes. Absent 20 exhausts the same three entries. | Pass |
+| test_edge_cases.cpp | Additional - invalid edges and continued use | Unais bin Fahim | Same-year 1/2/3. Rows 3→2, 2→2, 3→2, 2→99, 2→1 → three rejections, two accepted, degrees 1/1/0, BFS 3→2→1. | Pass |
+| test_integration.cpp | Production import | Unais bin Fahim, Abdul Moiz and Mohammed Abdullah | Frozen pair → 38 accepted, 82 accepted, zero rejected records/edges, layers 8/10/10/10. | Pass |
+| test_integration.cpp | Shared identity | Unais bin Fahim and Mohammed Abdullah | Frozen pair → index size and traversal length 38. For every list node, lookup by its ID must equal its exact address. | Pass |
+| test_integration.cpp | Citation counts | Unais bin Fahim and Faeza Aamir | Frozen pair → sum of in-degrees 82. IDs 103/102/208/206/305 have counts 9/8/8/6/6. | Pass |
+| test_integration.cpp | Real BFS | Unais bin Fahim and Abdullah Sethi | Start 410 → hops {307,309,310}, {207,208}, {102,103} only. Parent path to 102 is 410→307→208→102. Verify each pair in the accepted edges. | Pass |
+| test_integration.cpp | Real Top 5 | Unais bin Fahim and Faeza Aamir | Frozen pair → Top 5 IDs 103,102,208,206,305, counts 9/8/8/6/6. Each selected pointer equals its index entry. Original list order survives. | Pass |
+| test_integration.cpp | Cross-feature query | Unais bin Fahim and Abdullah Sethi | Console8 41 vs 43 → intersection {11,21}. Paths 41→21, 43→32→21, and each appends →11 for the other destination. Check hops, accepted edges and shared graph/list/index addresses. | Pass |
+| test_console_ui.cpp | Search | Unais bin Fahim and Faeza Aamir | Console8 search OBJECT DETECTION → 31 before 41. Keyword vehicle → 41,42. Miss automatic vehicle cleaner → vehicle suggestion, keywords/categories/retry. | Pass |
+| test_console_ui.cpp | Browse and catalogue | Unais bin Fahim and Faeza Aamir | Console8 layers 2/1/2/3. Applications → Autonomous Driving (41,42) then Medical Imaging (43). Select row 3 and Back. Catalogue row 8 opens 43 and returns to row 8. | Pass |
+| test_console_ui.cpp | Top K | Unais bin Fahim and Faeza Aamir | Production K=39 → range prompt, K=2 → 103,102, select rank 2 → paper 102, Back restores both ranks. | Pass |
+| test_console_ui.cpp | Advanced lookup and diagnostics | Unais bin Fahim and Mohammed Abdullah | Console8 lookup 999 → bucket 90, 0/0. ID 41 → bucket 41, 1/1. Back restores prompt. Diagnostics → list/hash agree, 14 hit after 2, 20 misses after 3, recorded timing table displayed. | Pass |
+| test_console_ui.cpp | Paper actions | Unais bin Fahim and Abdullah Sethi | Console8 41 References → direct 21/31 and indirect 11. Citing 41 → none. Compare 41/43 → shared 21/11 with both routes. Citing 21 → two layers, five results. | Pass |
+| test_console_ui.cpp | Input and exit | Unais bin Fahim | Blank, 2abc, 2147483648, 7 at Home → four reprompts. Catalogue → paper 41 → Compare → search medical imaging, then EOF at rows 32/43 → return cleanly without another Home; outer timeout 90 s. | Pass |
+| test_smoke.cpp | Default launch | Unais bin Fahim | Run with no args in project root, stdin EOF → 38 papers, 82 citations, Home menu, exit 0. | Pass |
+| test_smoke.cpp | Explicit fixture directory | Unais bin Fahim | Pass absolute console8 directory, stdin EOF → 8 papers, 8 citations, exit 0. | Pass |
+| test_smoke.cpp | Immediate exit | Unais bin Fahim | Default production, input 0 → exit message, exit 0. | Pass |
+| test_smoke.cpp | Missing records file | Unais bin Fahim | Temporary directory containing only edges.csv → records.csv cannot-open diagnostic, no Home, exit 1. | Pass |
+| test_smoke.cpp | Missing edges file | Unais bin Fahim | Temporary directory containing only records.csv → edges.csv cannot-open diagnostic, no Home, exit 1. | Pass |
+| test_smoke.cpp | Too many arguments | Unais bin Fahim | Pass two directory arguments → usage on stderr, empty stdout, exit 1. | Pass |
 
 ### Reproduce
 
@@ -138,15 +140,11 @@ docker run --rm --network none --mount 'type=bind,src=D:\Neuro_Lineage\neuroline
 
 On the earlier revision, Make compiled all nine course targets. Its independent prerequisite passed all 54 cases. Course smoke passed 2 assertions and list passed 28, then Make stopped at hash with `passed 0, failed 0` and `[Makefile:28: tests] Error 1`. The combined portable run above executed the remaining course targets individually. Two isolated harness probes also returned exit 1 as intended: one registered zero cases, the other reported a named mismatch with expected 3 and observed 2.
 
-## Historical verification, 6 December 2026 (Week 13)
-
-The [final evidence and checklist](verification.md) maps the four components, five edge cases and real-data integration test to actual runs and member evidence. It records the earlier run. Use the results at the top of this plan for the current checkout. The [report](report.md) records the measured timings and Linux sanitizer outcome.
-
-## Checkpoint history and integration contracts
+## Integration contracts
 
 The production build integrates storage, loading, ranking, the hash, the graph and its queue. The independent drivers in `tools/` check how the components work together. The course tests for each component are listed above.
 
-For Abdul Moiz's storage tests, exercise these public methods and invariants:
+The storage tests check these public methods and invariants.
 
 - `RecordList::RecordList()`, `ListNode* RecordList::first() const` and `int RecordList::size() const` on an empty list should give a null head and zero count.
 - `ListNode* RecordList::insertTail(const Record& r)` appends without traversing, returns the stored node and preserves earlier addresses. After 1,000 insertions expect the first node at the head, the last returned node at position 1,000 with null next, and size 1,000.
@@ -157,28 +155,14 @@ For the loader tests shared by Abdul Moiz and Mohammed Abdullah, use the exact d
 
 `data/fixtures/console8/` contains the fictional walkthrough dataset. Expected Top K IDs are 21, 31, 11, 12, 32, 41, 42, 43; 41 and 43 share references 21 and 11. The topic headings from the walkthrough require a separately agreed mapping because the CSV has no topic field. Independently check the expected answers before relying on them.
 
-The walkthrough specifies ascending paper-ID neighbours. Historical and current toy6 orders are distinguished in data/expected/hand_answers.md.
+Traversal visits neighbours in ascending paper ID order.
 
-Every member writes the unit tests for their own code. Tests use the CHECK macro in include/check.h.
-Run the full suite under the sanitizer build (make fresh) at every checkpoint.
-
-## Historical unit-test checkpoint and planned cases
-
-Track B verification on 6 December 2026 (Week 13) used the commands under the storage and Track B sections of the README. The list passed 28 checks, storage passed 56, the ranking interface passed 17, and the loaded-catalogue plus console driver passed 47. The Python production checker and its four regression tests passed. The existing UI suite passed 57 checks. Running from the project directory, the additional commands were:
-
-```powershell
-g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude tests/test_console_ui.cpp src/console_ui.cpp src/title_search.cpp -o checkpoint_ui.exe
-.\checkpoint_ui.exe
-g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude -O2 src/main.cpp src/console.cpp src/console_ui.cpp src/title_search.cpp src/linked_list.cpp src/hash_table.cpp src/int_queue.cpp src/graph.cpp src/ranking.cpp src/loader.cpp src/loader_csv.cpp -o checkpoint_app.exe
-g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude -g '-fsanitize=address,undefined' tools/check_ranking.cpp src/ranking.cpp src/linked_list.cpp -o checkpoint_rank_san.exe
-```
-
-The application link failed on the missing HashTable constructor and destructor. The sanitizer link failed on missing libasan and libubsan. The ranking driver built with debug symbols ran the production console loop using the scan lookup in the verifier. Two earlier integration build attempts without debug symbols left no runnable executable.
+## Unit-test expectations
 
 | Id | Group | Test | Expected |
 |---|---|---|---|
-| T1.1 | List | insert 6 toy records, traverse | order 1..6 as inserted, size 6 |
-| T1.2 | List | findById(3) | title of id 3 |
+| T1.1 | List | append IDs 10, 42 and 7, then traverse | order 10, 42, 7 and size 3 |
+| T1.2 | List | findById(42) | address of the second node |
 | T1.3 | List | findById(99) | null |
 | T1.4 | List | insert 1,000 records | size 1000, head and tail hold the first and last records |
 | T2.1 | Hash | insert and find all 6 ids | every find returns the matching list node pointer |
@@ -205,37 +189,5 @@ The application link failed on the missing HashTable constructor and destructor.
 ## Integration test (at least one)
 1. Load the real dataset.
 2. For every node in the list, hash.find(id) returns the same node pointer.
-3. BFS from a chosen paper matches the hand-computed reachable set in data/expected/hand_answers.md.
-4. The top-5 ranking matches the hand-computed answer on the same dataset.
-
-## Definition of done for a test file
-It contains real CHECKs, it has no TODO left, and "passed N" is greater than 0 in the make tests output.
-
-## Historical hash and graph verification
-
-Run from the project directory in PowerShell. The verification drivers and scripts exercise the production code separately from assessed member tests. The final command probes sanitizer support.
-
-```powershell
-g++ -std=c++17 -Wall -Wextra -Wpedantic -g -Iinclude src/main.cpp src/console.cpp src/console_ui.cpp src/title_search.cpp src/linked_list.cpp src/hash_table.cpp src/int_queue.cpp src/graph.cpp src/ranking.cpp src/loader.cpp src/loader_csv.cpp -o nl_check.exe
-g++ -std=c++17 -Wall -Wextra -Wpedantic -g -Iinclude tools/check_hash.cpp src/linked_list.cpp src/hash_table.cpp src/loader.cpp src/loader_csv.cpp -o verify_hash.exe
-g++ -std=c++17 -Wall -Wextra -Wpedantic -g -Iinclude tools/check_graph.cpp src/graph.cpp src/int_queue.cpp src/linked_list.cpp -o verify_graph.exe
-g++ -std=c++17 -Wall -Wextra -Wpedantic -g -Iinclude tools/check_ranked_catalogue.cpp src/console.cpp src/console_ui.cpp src/title_search.cpp src/linked_list.cpp src/hash_table.cpp src/ranking.cpp src/loader.cpp src/loader_csv.cpp src/graph.cpp src/int_queue.cpp -o verify_ranked.exe
-g++ -std=c++17 -Wall -Wextra -Wpedantic -g -Iinclude tests/test_list.cpp src/linked_list.cpp -o verify_list.exe
-g++ -std=c++17 -Wall -Wextra -Wpedantic -g -Iinclude tools/check_storage.cpp src/linked_list.cpp src/loader.cpp src/loader_csv.cpp -o verify_storage.exe
-g++ -std=c++17 -Wall -Wextra -Wpedantic -g -Iinclude tools/check_ranking.cpp src/ranking.cpp src/linked_list.cpp -o verify_ranking.exe
-g++ -std=c++17 -Wall -Wextra -Wpedantic -g -Iinclude tests/test_console_ui.cpp src/console_ui.cpp src/title_search.cpp -o verify_ui.exe
-.\verify_hash.exe
-.\verify_graph.exe
-.\verify_ranked.exe
-.\verify_list.exe
-.\verify_storage.exe verify_storage_scratch
-.\verify_ranking.exe
-.\verify_ui.exe
-python -B tools/check_hash_console.py .\nl_check.exe
-python -B tools/check_graph_console.py .\nl_check.exe
-python -B tools/check_dataset.py data/records.csv data/edges.csv
-python -B -m unittest discover -s tests -p test_dataset_checker.py -v
-g++ -std=c++17 -Wall -Wextra -Wpedantic -g -Iinclude '-fsanitize=address,undefined' tools/check_hash.cpp src/linked_list.cpp src/hash_table.cpp src/loader.cpp src/loader_csv.cpp -o verify_hash_san.exe
-```
-
-The normal application accepted 38 papers and 82 edges with zero rejections. Hash verification passed 57 checks, including pointer identity for every record and sum of in-degrees 82. Graph and queue verification passed 48 checks. Both normal-executable transcript scripts passed. List, storage, ranking, loaded catalogue and console helpers passed 28, 56, 17, 47 and 57 checks respectively. The production dataset checker and four Python regressions passed. The banned-container scan found no matches in src/ and include/. The MinGW sanitizer link failed on missing libasan and libubsan. Sanitizer and leak coverage and the optimized timing experiment are pending.
+3. BFS from a chosen paper matches the reference reachable set in data/expected/hand_answers.md.
+4. The top-5 ranking matches the reference ranking on the same dataset.

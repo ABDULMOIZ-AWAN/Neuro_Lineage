@@ -4,4 +4,6 @@ My component is the hash index and the validation side of the CSV loader. The in
 
 [hash_table.cpp](../../src/hash_table.cpp) · [loader.cpp](../../src/loader.cpp) · [test_hash.cpp](../../tests/test_hash.cpp) · [test_loader.cpp](../../tests/test_loader.cpp) · [timing.cpp](../../timing/timing.cpp)
 
+**Lab reuse.** I adapted my Lab 13 hashing code for paper ID lookup. The project uses separate chaining and rejects duplicate IDs during loading. [Component mapping](../attribution.md#lab-code-and-project-adaptations)
+
 CMS ID: 543896

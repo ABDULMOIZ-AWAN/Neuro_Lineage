@@ -24,9 +24,9 @@ python3 -B tools/verify.py --suite verification --sanitize
 make final
 ```
 
-The handout specifies GCC and sanitizer flags (§§4, 12), test coverage (§9) and a GitHub repository with checkpoint history (§11). The commands above are project entry points. Use `python3 -B tools/verify.py --sanitize` on Linux to instrument the CLI and run the complete suite. The verification-only command omits six course files. Run the CLI before `make final`, which cleans local binaries. [Command-by-command review](docs/verification.md#command-compliance)
+The handout specifies GCC and sanitizer flags (§§4, 12), test coverage (§9) and a GitHub repository with checkpoint history (§11). The commands above are project entry points. Use `python3 -B tools/verify.py --sanitize` on Linux to instrument the CLI and run the complete suite. The verification-only command omits six course files. Run the CLI before `make final`, which cleans local binaries. [Verification commands](docs/test_plan.md#reproduce)
 
-Pass a directory containing `records.csv` and `edges.csv` as the only argument. The default is `data` relative to the working directory. The portable verification runner rebuilds the normal CLI, uses temporary binaries and treats warnings as errors. Its default suite runs all checks and reports each failure. The nine course-file executables pass. The team reports completing the hand checks. Each member wrote the code and course tests for their assigned component. [Exact commands, results and sign-offs](docs/test_plan.md#reproduce)
+Pass a directory containing `records.csv` and `edges.csv` as the only argument. The default is `data` relative to the working directory. The portable verification runner rebuilds the normal CLI, uses temporary binaries and treats warnings as errors. Its default suite runs all checks and reports each failure. The nine course-file executables pass. Each member wrote the code and course tests for their assigned component. [Commands and test results](docs/test_plan.md#reproduce)
 
 ## Use the console
 
@@ -37,7 +37,7 @@ Pass a directory containing `records.csv` and `edges.csv` as the only argument. 
 5. **Look up a paper by ID.** Enter the stable ID. The screen reports the bucket, chain length and nodes examined.
 6. **Diagnostics.** Compare sample hash/list lookups, force a collision in a temporary table, or read the recorded timing experiment.
 
-On a paper list, enter a row number to open details. You can also enter **R** for references, **C** for citing papers, or **M** to compare shared references. Then enter the row number of the paper you want. References and citing papers show direct links at hop 1. Compare lets you search or browse for the second paper. Back restores the calling list and its row numbers. [Four-minute demo and viva example](docs/demo.md)
+On a paper list, enter a row number to open details. You can also enter **R** for references, **C** for citing papers, or **M** to compare shared references. Then enter the row number of the paper you want. References and citing papers show direct links at hop 1. Compare lets you search or browse for the second paper. Back restores the calling list and its row numbers. [Four-minute console demo](docs/demo.md)
 
 ## Design and data
 
@@ -63,6 +63,10 @@ Project conventions use snake_case filenames, CamelCase types, camelCase functio
 
 Five trials of 1,000 present IDs per size, identical batches, mean ns/lookup, GCC 16.2.0 `-O2`. Construction and printing are outside the timed loop. Hash cost rose as the working set grew, while list scans slowed much more. [Benchmark commands and methodology](docs/timing_results.md)
 
+## Repository history
+
+The team's original local repository contained a single commit (`1f2575a`, 9 December 2026) holding the whole project, pushed that day. On 17 December and again on 19–20 December the history was rewritten into a commit-by-commit history reconstructed from the team's records of who built which part and roughly when. Commit dates and author attributions on those reconstructed commits do not reflect when the work was actually committed. The original commit is preserved on branch `backup-initial-head`
+
 ## Team workflow and milestones
 
 The project workflow calls for each member to commit their own work on their own branch, merge through a teammate-reviewed pull request, and include the check output. Shared interfaces are frozen at kickoff. Record agreed changes and reasons in the commit history. Two members compute hand answers independently and a third cross-checks them. Individual attribution and sign-offs belong in the project record.
@@ -76,7 +80,7 @@ Week 1 runs from Tuesday, 8 September through Monday, 14 September 2026. Each pr
 | End of Week 11 (17 November to 23 November 2026) | Demonstrate the linked list, loader validation and storage tests. |
 | End of Week 13 (1 December to 7 December 2026) | Demonstrate ranking over the shared store. |
 | Week 15 lab (15 December to 21 December 2026) | Demonstrate hash/list agreement and a forced collision. |
-| Week 16 (22 December to 28 December 2026) | Deliver graph traversal, timing, integration evidence, report, presentation, live demo and individual viva. |
+| Week 16 (22 December to 28 December 2026) | Deliver graph traversal, timing, integration evidence, report, presentation, live demo. |
 
 Week 9 (3 November to 9 November 2026) is the break. Weeks 17–18 have no main-project deliverable. The project plan sets code freeze three days ahead of the deadline.
 
@@ -84,6 +88,8 @@ Week 9 (3 November to 9 November 2026) is the break. Weeks 17–18 have no main-
 
 The [named-case matrix](docs/test_plan.md) gives six scenarios for each of nine course test files, fixture inputs, independent results and the responsible member. Run `python -B tools/verify.py --suite cases` for those 54 cases alone. The independent suite passed 54 cases and 457 assertions on Windows and Linux. Member-authored course evidence is tracked separately.
 
-The independent integration test passed 50 assertions on one real-data load. It checked all 38 shared addresses, seven reachable references from 410 and the Top 5. Linux GCC 14.3 ASan/UBSan and leak detection ran the CLI and implemented tests without a sanitizer finding. The six former stubs now contain executable tests. The [worked CSV verification](data/expected/hand_answers.md#production-verification) matches the executable results. The automated cross-check ran on 8 December 2026 (Week 14). The worksheet records the manual review status. Individual lab sources and checkpoint history remain to be documented.
+The independent integration test passed 50 assertions on one real-data load. It checked all 38 shared addresses, seven reachable references from 410 and the Top 5. Linux GCC 14.3 ASan/UBSan and leak detection ran the CLI and implemented tests without a sanitizer finding. The [automated CSV cross-check](data/expected/hand_answers.md#automated-csv-cross-check-8-december-2026-week-14) on 8 December 2026 (Week 14) matched both production results. The [lab attribution table](docs/attribution.md#lab-code-and-project-adaptations) maps lab topics to all five project roles. The remaining checkpoint evidence still needs confirmation.
 
-The team confirmed five registered members. Abdullah Sethi (A) owns graph and data, Abdul Moiz (B) storage, Mohammed Abdullah (C) validation and lookup, Faeza Aamir (D) ranking, and Owais bin Fahim (E) testing and integration. B and C share the assessed loader file. E owns both edge cases and integration. [Registered file owners and rerun commands](docs/test_plan.md#six-pending-assessed-files) [Design report](docs/report.md) · [Final checklist](docs/verification.md)
+**Verification results.** The team reports completing the traversal from paper 410 and the Top 5 citation tally by hand. The [worked examples](docs/worksheets/verification.pdf) show the expected results. The [integration test](tests/test_integration.cpp) checks both answers against the program output.
+
+The team confirmed five registered members. Abdullah Sethi (A) owns graph and data, Abdul Moiz (B) storage, Mohammed Abdullah (C) validation and lookup, Faeza Aamir (D) ranking, and Unais bin Fahim (E) testing and integration. B and C share the assessed loader file. E owns both edge cases and integration. [Registered file owners and rerun commands](docs/test_plan.md#test-files) [Design report](docs/report.md) · [Final checklist](docs/verification.md)

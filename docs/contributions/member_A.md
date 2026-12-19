@@ -4,4 +4,6 @@ My component is the citation graph. Breadth-first search records hop counts and 
 
 [graph.cpp](../../src/graph.cpp) · [test_graph.cpp](../../tests/test_graph.cpp) · [hand_answers.md](../../data/expected/hand_answers.md)
 
+**Lab reuse.** I adapted my Lab 5 FIFO queue and Lab 14 graph traversal code for citation searches. The citation graph adds reverse traversal and parent tracking for shortest paths. [Component mapping](../attribution.md#lab-code-and-project-adaptations)
+
 CMS ID: 541476

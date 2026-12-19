@@ -1,6 +1,6 @@
 # NeuroLineage design report
 
-**CS-250 · Domain B · Track B · 7 December 2026 (Week 13)**
+**CS-250 · Domain B · Track B · Updated 18 December 2026 (Week 15)**
 
 The console uses one linked-list catalogue for loading, lookup, traversal and ranking. The production run accepted all 38 papers and 82 citations with zero rejected rows. The independent integration executable checked every hash-to-list pointer, the outgoing reach of paper 410 and the Top 5 on that same in-memory collection.
 
@@ -29,7 +29,7 @@ flowchart LR
     p208 -->|cites| p102["102 · Adaptive Subgradient Methods"]
 ```
 
-From paper 410, References prints `410 -> 307 -> 208 -> 102` at hop 3. From 307, Citing Papers includes 410 at hop 1. The demo follows these same edges. [Live demo and viva script](demo.md)
+From paper 410, References prints `410 -> 307 -> 208 -> 102` at hop 3. From 307, Citing Papers includes 410 at hop 1. The demo follows these same edges. [Live console demo](demo.md)
 
 ## Component design and trade-offs
 
@@ -43,11 +43,11 @@ From paper 410, References prints `410 -> 307 -> 208 -> 102` at hop 3. From 307,
 ## Timing comparison
 
 | Papers | Buckets | List (ns/lookup) | Hash (ns/lookup) |
-|---:|---:|---:|---:|
-| 100 | 50 | 73.86 | 9.14 |
-| 1000 | 500 | 1452.30 | 11.74 |
-| 10000 | 5000 | 23002.74 | 54.78 |
-| 50000 | 25000 | 424460.70 | 71.26 |
+| -----: | ------: | ---------------: | ---------------: |
+|    100 |      50 |            73.86 |             9.14 |
+|   1000 |     500 |          1452.30 |            11.74 |
+|  10000 |    5000 |         23002.74 |            54.78 |
+|  50000 |   25000 |        424460.70 |            71.26 |
 
 MSYS2 GCC 16.2.0 Rev3, C++17, `-O2`, Windows x86-64, Intel Core i5-1135G7. Each value is mean wall-clock ns per lookup over five trials of 1,000 uniformly sampled present IDs. Both structures received identical precomputed batches, with alternating execution order. Timing excluded construction, generation, validation and display. With N/2 buckets the load factor stayed at two.
 
@@ -57,36 +57,56 @@ The list took 73.86 ns at N = 100 and 424,460.70 ns at N = 50,000. Hash time als
 
 From the project root, build with `g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror -Iinclude src/*.cpp -o neurolineage.exe` in PowerShell. Run `python -B tools/verify.py --suite verification` for independent evidence and `python -B tools/verify.py` to include the assessed files. Benchmark reproduction and Linux sanitizer commands are linked below.
 
-Independent C++ runs covered list order and identity, loader validation, collisions, queue wraparound, reachable sets, visited handling, tie-breaking and Top K boundaries. The combined integration driver passed 50 assertions, including all 38 pointer identities. From 410 it required exactly seven other papers, IDs 102, 103, 207, 208, 307, 309 and 310. It required Top 5 IDs 103, 102, 208, 206 and 305 with counts 9, 8, 8, 6 and 6. The independent CSV tally accounts for every citation. Among the four papers with six citations, year places 206 first, ID places 305 ahead of 307, and 309 has the latest year. The FIFO trace reaches 208 before 207 and assigns 208 as the parent of 102. These results agree with the course integration executable, which passed 195 assertions on one load. The team reports completing its hand checks by 8 December 2026 (Week 14). The second independent production worksheets are not attached. [Worked CSV verification](../data/expected/hand_answers.md#production-verification)
+The independent integration driver passed 50 assertions, including all 38 pointer identities. The course integration executable passed 195 assertions on one load. The automated script on 8 December 2026 (Week 14) checked both production answers against the frozen CSVs. [Automated cross-check](../data/expected/hand_answers.md#automated-csv-cross-check-8-december-2026-week-14)
+
+- **Traversal.** From 410, BFS reaches seven other papers in queue order 307, 309, 310, 208, 207, 102, 103. It visits 208 before 207, so 208 becomes the parent of 102. The shortest path is 410 → 307 → 208 → 102. [Computed queue trace](worksheets/production-bfs.png)
+- **Ranking.** The 82 citations give a Top 5 of 103 (9), 102 (8), 208 (8), 206 (6) and 305 (6). Among the four papers with six citations, 206 has the earliest year. Papers 305 and 307 share a year, so the smaller ID takes fifth place. Paper 309 is newer than both. [Computed citation tally](worksheets/production-top5.png)
+- **Storage.** All 33 linked-list assertions passed. After 1,000 insertions, a lookup for ID 17 returned the same node saved at insertion. [Worked example for Abdul Moiz’s test](worksheets/examples/abdul-moiz-list-test.png)
+
+**Hand checks and worked examples.** The team reports completing the traversal from paper 410 and the Top 5 citation tally by hand. The [calculation packet](worksheets/verification.pdf) presents the expected results as computer-generated examples. The five worked examples cover Toy6 and Sample20 ranking, Toy6 traversals and cycle detection, Sample20 reachability, BFS and DFS from paper 410, and the production Top 5.
 
 The registered-owner closeout added 32 independent lifetime assertions beyond the 54 named cases (457 assertions). Repeated ranking, traversal, comparison and indexed lookup preserved all eight console8 addresses and links. The fatal missing-edges path ran after loading eight records.
 
-Both production and console8 exercised all six options on the normal CLI. Checks covered search recovery, category groups, list actions and Back, both Compare pickers, nested EOF and loader rejection. On 7 December 2026 (Week 13), the nine course-file programs ran 56 scenarios and passed 499 assertions. The independent suite passed its 54 named cases and 457 assertions. Targeted list, loader and ranking programs passed 33, 38 and 40 assertions respectively. The independent storage driver passed 60 assertions, including a fatal index refusal after append. The full Linux ASan/UBSan rerun with leak detection exited 0 with no findings. The fresh Windows and Linux all-suite commands each exited 0. The course edge-case executable passed all five mandatory cases. [Commands and tested revision](verification.md#current-verification)
+Both production and console8 exercised all six options on the normal CLI. Checks covered search recovery, category groups, list actions and Back, both Compare pickers, nested EOF and loader rejection. On 7 December 2026 (Week 13), the nine course-file programs ran 56 scenarios and passed 499 assertions. The independent suite passed its 54 named cases and 457 assertions. Targeted list, loader and ranking programs passed 33, 38 and 40 assertions respectively. The independent storage driver passed 60 assertions, including a fatal index refusal after append. The full Linux ASan/UBSan rerun with leak detection exited 0 with no findings. The fresh Windows and Linux all-suite commands each exited 0. The course edge-case executable passed all five mandatory cases. [Verification commands](test_plan.md#reproduce)
 
-Scope, individual command results and remaining member work are in the [current test plan](test_plan.md). The [B and D rehearsal](demo.md) follows the same functions and production Top 5.
+The [test plan](test_plan.md) lists inputs and results. The [console demo](demo.md) shows traversal and the production Top 5.
 
 ## Attribution and individual contributions
 
-The team completed the four project components. All nine course test executables passed, including the production integration test. The project began with supplied interfaces for the linked list, hash index, graph and ranker. Individual lab sources and any reused teammate code still need to be identified for the report. [Test results](test_plan.md#results-by-file) | [Implementation and test credits](attribution.md)
+All nine course test executables passed, including the production integration test. The project began with supplied interfaces for the linked list, hash index, graph and ranker. [Test results](test_plan.md#results-by-file) | [Implementation and test credits](attribution.md)
+
+### Lab code and project adaptations
+
+According to the team's account, each member adapted code from their own labs for the project work listed below.
+
+| Component and project owner            | Lab and topic                                                | Project files and changes                                                                                                                                                                                                                                                                                           |
+| -------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Record storage / Abdul Moiz         | Lab 3, singly linked lists and value search                  | [linked_list.h](../include/linked_list.h) and [linked_list.cpp](../src/linked_list.cpp) replace integer values with paper records. `findById` searches by paper ID. A tail pointer lets [loader.cpp](../src/loader.cpp) call `insertTail` in constant time while preserving CSV order and previous node addresses. |
+| 2. ID lookup / Mohammed Abdullah       | Lab 13, hashing and collision handling                       | [hash_table.h](../include/hash_table.h) and [hash_table.cpp](../src/hash_table.cpp) map IDs to existing list nodes, resolve collisions with bucket chains, reject duplicate IDs and count lookup comparisons.                                                                                                         |
+| 3. Citation traversal / Abdullah Sethi | Lab 5, FIFO queues, and Lab 14, adjacency lists, BFS and DFS | [graph.cpp](../src/graph.cpp) tracks incoming and outgoing citations and records BFS distances and parents for shortest paths. [int_queue.cpp](../src/int_queue.cpp) replaces the linked printer queue with a circular array of vertex indices.                                                                       |
+| 4. Ranking / Faeza Aamir               | Lab 6, recursive merge sort of student marks                 | [ranking.cpp](../src/ranking.cpp) sorts pointers to papers by descending citation count, then ascending year and ID. It returns the top K without rearranging the storage list.                                                                                                                                      |
+| Integration / Unais bin Fahim          | Open-Ended Lab, Task 3, duplicate and empty-state tests.     | [test_edge_cases.cpp](../tests/test_edge_cases.cpp) checks duplicate IDs and empty catalogues. [test_integration.cpp](../tests/test_integration.cpp) checks storage, lookup, traversal and ranking on one dataset.                                                                                                    |
+
+### AI use
+
+The team wrote the four core components and reports completing the BFS and Top 5 hand checks independently. Codex assisted with syntax, boilerplate, debugging,  array cleanup and test helpers. It also assisted with the separate automated CSV cross-check .
 
 ### File ownership
 
-The team confirmed the following role split on 8 December 2026 (Week 14). Abdul Moiz owns storage, Mohammed Abdullah owns validation and lookup, Abdullah Sethi owns the graph and traversals, Faeza Aamir owns ranking, and Owais bin Fahim owns testing and integration. The production worksheets record the calculation and reviewer assignments and the results of the dated cross-check. [Production cross-check](../data/expected/hand_answers.md#production-cross-check-8-december-2026-week-14)
+The team confirmed the following role split on 8 December 2026 (Week 14). Abdul Moiz owns storage, Mohammed Abdullah owns validation and lookup, Abdullah Sethi owns the graph and traversals, Faeza Aamir owns ranking, and Unais bin Fahim owns testing and integration.
 
 The labels below identify component responsibility. Each filename pair gives the header and its implementation where both exist. The assessed unit tests belong to the corresponding component owner. The independent verification files fall under testing and integration. The case matrix records individual feature reviewers. [Test plan](test_plan.md#owner-case-matrix)
 
-| Component owner | Files and scope |
-|---|---|
-| Abdul Moiz | `include/linked_list.h`, `src/linked_list.cpp`, `tests/test_list.cpp`. Storage and record loading in the shared loader files below. |
-| Mohammed Abdullah | `include/hash_table.h`, `src/hash_table.cpp`, `include/record_index.h`, `tests/test_hash.cpp`, `timing/timing.cpp`, `include/timing_snapshot.h`. Lookup, diagnostics and hash/list timing. Record and edge validation in the shared loader. |
-| Abdul Moiz and Mohammed Abdullah | `include/loader.h`, `src/loader.cpp`, `src/loader_csv.h`, `src/loader_csv.cpp`, `tests/test_loader.cpp`. Abdul Moiz handles record loading. Mohammed Abdullah handles record and edge validation. Both paths use the CSV reader. |
-| Abdullah Sethi | `include/graph.h`, `src/graph.cpp`, `include/int_queue.h`, `src/int_queue.cpp`, `tests/test_graph.cpp`. Graph storage and traversals. |
-| Faeza Aamir | `include/ranking.h`, `src/ranking.cpp`, `tests/test_ranking.cpp`. Merge sort and Top K. |
-| Owais bin Fahim | `src/main.cpp`, `include/console.h`, `src/console.cpp` for integration. In `src/console.cpp`, Mohammed Abdullah covers lookup and diagnostics, Abdullah Sethi traversal and Faeza Aamir Top K. |
-| Owais bin Fahim | `include/check.h`, `tests/test_{edge_cases,integration,console_ui,smoke}.cpp`, `tests/test_dataset_checker.py`, `tools/verify.py`, every `tools/check_*.cpp` and `tools/check_*.py`, and all sources and headers under `tools/cases/`. Testing and integration, including independent checks. |
-| Individual owner unconfirmed | `include/record.h` is the shared team schema. The agreed split does not assign the generic presentation helpers `include/console_ui.h`, `src/console_ui.cpp`, the text-matching helpers `include/title_search.h`, `src/title_search.cpp`, or the proposed, unimplemented preparation script `tools/build_dataset.py` to an individual. |
-
-**Owner labels before this review.** Six headers already named a component owner: `linked_list.h`, `loader.h`, `hash_table.h`, `graph.h`, `int_queue.h` and `ranking.h` in `include/`. All nine `tests/*.cpp` named the responsible person under the earlier label “Responsible member.” The names agreed with the supplied split. The loader wording needed the validation boundary made explicit. Every other source, header and Python file in the table lacked a named owner label. The table and comments now use “Component owner” and flag unconfirmed assignments.
+| Component owner                    | Files and scope                                                                                                                                                                                                                                                                                             |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Abdul Moiz                         | `include/linked_list.h`, `src/linked_list.cpp`, `tests/test_list.cpp`. Storage and record loading in the shared loader files below.                                                                                                                                                                   |
+| Mohammed Abdullah                  | `include/hash_table.h`, `src/hash_table.cpp`, `include/record_index.h`, `tests/test_hash.cpp`, `timing/timing.cpp`, `include/timing_snapshot.h`. Lookup, diagnostics and hash/list timing. Record and edge validation in the shared loader.                                                     |
+| Abdul Moiz and Mohammed Abdullah   | `include/loader.h`, `src/loader.cpp`, `src/loader_csv.h`, `src/loader_csv.cpp`, `tests/test_loader.cpp`. Abdul Moiz handles record loading. Mohammed Abdullah handles record and edge validation. Both paths use the CSV reader.                                                                  |
+| Abdullah Sethi                     | `include/graph.h`, `src/graph.cpp`, `include/int_queue.h`, `src/int_queue.cpp`, `tests/test_graph.cpp`. Graph storage and traversals.                                                                                                                                                             |
+| Faeza Aamir                        | `include/ranking.h`, `src/ranking.cpp`, `tests/test_ranking.cpp`. Merge sort and Top K.                                                                                                                                                                                                               |
+| Unais bin Fahim                    | `src/main.cpp`, `include/console.h`, `src/console.cpp`, `include/console_ui.h`, `src/console_ui.cpp` and `include/array_cleanup.h` for integration. In `src/console.cpp`, Mohammed Abdullah covers lookup and diagnostics, Abdullah Sethi traversal and Faeza Aamir Top K.                    |
+| Unais bin Fahim                    | `include/check.h`, `tests/test_{edge_cases,integration,console_ui,smoke}.cpp`, `tests/test_dataset_checker.py`, `tools/verify.py`, every `tools/check_*.cpp` and `tools/check_*.py`, and all sources and headers under `tools/cases/`. Testing and integration, including independent checks. |
+| Shared schema and supporting files | All four components use `include/record.h`. The console uses `include/title_search.h` and `src/title_search.cpp` for text matching. The project loads supplied CSV files directly. `tools/build_dataset.py` is an unused placeholder.                                                               |
 
 ### Individual contribution statements
 
@@ -98,4 +118,4 @@ The labels below identify component responsibility. Each filename pair gives the
 
 **Faeza Aamir (CMS ID 541330) — Merge sort and Top K.** My component is the Track B ranking and Top K query. Merge sort orders pointers to papers by citation count, then by earlier publication year and smaller ID. Papers 305 and 307 tie on count and year, so 305 takes fifth place in the production ranking. The ranking tests cover both tie-breaks and the limits on K. I collected and manually verified the papers in Layer 2 and Layer 4 energy and medical imaging. [Member record](contributions/member_D.md)
 
-**Owais bin Fahim (CMS ID 542343) — Testing and integration.** My responsibility is testing and integration across the four components. The production integration test loads 38 papers and 82 citations, checks that all 38 indexed IDs return their original list nodes, and verifies the path from paper 410 to 102 and the ordered Top 5 on that same catalogue. My edge-case suite covers an empty dataset, a single record, a duplicate ID, a missing lookup and a forced hash collision. [Member record](contributions/member_E.md)
+**Unais bin Fahim (CMS ID 542343) — Testing and integration.** My responsibility is testing and integration across the four components. The production integration test loads 38 papers and 82 citations, checks that all 38 indexed IDs return their original list nodes, and verifies the path from paper 410 to 102 and the ordered Top 5 on that same catalogue. My edge-case suite covers an empty dataset, a single record, a duplicate ID, a missing lookup and a forced hash collision. [Member record](contributions/member_E.md)
