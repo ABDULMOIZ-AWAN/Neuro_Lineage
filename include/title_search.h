@@ -1,4 +1,4 @@
-// Component owner: unconfirmed (title and keyword matching).
+// Title and keyword matching for console searches.
 #ifndef TITLE_SEARCH_H
 #define TITLE_SEARCH_H
 #include <string>

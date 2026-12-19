@@ -1,4 +1,4 @@
-// Component owner: Owais bin Fahim (console integration).
+// Component owner: Unais bin Fahim (console integration).
 #ifndef CONSOLE_H
 #define CONSOLE_H
 #include <iosfwd>

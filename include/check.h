@@ -1,4 +1,4 @@
-// Component owner: Owais bin Fahim (test harness).
+// Component owner: Unais bin Fahim (test harness).
 #ifndef CHECK_H
 #define CHECK_H
 

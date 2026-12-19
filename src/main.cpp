@@ -1,11 +1,11 @@
-// Component owner: Owais bin Fahim (startup integration).
+// Component owner: Unais bin Fahim (startup integration).
 #include "console.h"
 #include "hash_table.h"
 #include "graph.h"
 
 #include <filesystem>
 #include <iostream>
-#include <memory>
+#include "array_cleanup.h"
 
 int main(int argc, char* argv[]) {
     if (argc > 2) {
@@ -30,8 +30,9 @@ int main(int argc, char* argv[]) {
         std::cerr << "Stopped reading edges from " << edgesPath << '\n';
         return 1;
     }
-    auto edges = std::make_unique<EdgePair[]>(capacity);
-    const int edgeCount = loadEdges(edgesPath, papers, &index, edges.get(), capacity, stats, LaterYear::reject);
+    EdgePair* edges = new EdgePair[capacity]{};
+    ArrayCleanup releaseEdges(edges);
+    const int edgeCount = loadEdges(edgesPath, papers, &index, edges, capacity, stats, LaterYear::reject);
     if (edgeCount < 0) {
         std::cerr << "Stopped loading edges from " << edgesPath << '\n';
         return 1;
@@ -50,6 +51,6 @@ int main(int argc, char* argv[]) {
             return 1;
         }
     }
-    runConsole(std::cin, std::cout, directory.string(), papers, index, edges.get(), edgeCount, &graph);
+    runConsole(std::cin, std::cout, directory.string(), papers, index, edges, edgeCount, &graph);
     return 0;
 }

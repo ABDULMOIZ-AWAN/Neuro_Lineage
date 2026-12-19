@@ -1,4 +1,4 @@
-// Component owner: Owais bin Fahim (console integration).
+// Component owner: Unais bin Fahim (console integration).
 // Feature responsibilities: lookup and diagnostics, Mohammed Abdullah; traversal, Abdullah Sethi; Top K, Faeza Aamir.
 #include "console.h"
 #include "console_ui.h"
@@ -8,13 +8,37 @@
 #include "title_search.h"
 
 #include <iostream>
-#include <algorithm>
 #include <limits>
-#include <memory>
+#include "array_cleanup.h"
 #include <sstream>
 #include "timing_snapshot.h"
 
 namespace {
+// Stable merge sort for the display arrays. Keep the ranking rules in ranking.cpp.
+template<class T, class Less>
+void sortRange(T* data, T* work, int first, int end, const Less& less) {
+    if (end - first < 2) return;
+    const int mid = first + (end - first) / 2;
+    sortRange(data, work, first, mid, less);
+    sortRange(data, work, mid, end, less);
+    int left = first, right = mid;
+    for (int i = first; i < end; ++i) {
+        if (left == mid || (right < end && less(data[right], data[left])))
+            work[i] = data[right++];
+        else
+            work[i] = data[left++];
+    }
+    for (int i = first; i < end; ++i) data[i] = work[i];
+}
+
+template<class T, class Less>
+void sortDisplay(T* data, int count, const Less& less) {
+    if (count < 2) return;
+    T* work = new T[count];
+    ArrayCleanup releaseWork(work);
+    sortRange(data, work, 0, count, less);
+}
+
 int paperMatchTier(const Record& rec, const std::string& term) {
     const int title = titleMatchTier(rec.title, term);
     if (title == 1) return 1;
@@ -28,8 +52,8 @@ public:
     Explorer(std::istream& input, std::ostream& output, const RecordList& papers,
              const RecordIndex& index, const EdgePair* edges, int edgeCount, const Graph* graph)
         : in(input), out(output), papers(papers), index(index), edges(edges), edgeCount(edgeCount),
-          ranked(std::make_unique<ListNode*[]>(papers.size())), graph(graph) {
-        buildRanking(papers, ranked.get());
+          ranked(new ListNode*[papers.size()]), releaseRanking(ranked), graph(graph) {
+        buildRanking(papers, ranked);
     }
 
     void home(const std::string& directory);
@@ -41,7 +65,8 @@ private:
     const RecordIndex& index;
     const EdgePair* edges;
     int edgeCount;
-    std::unique_ptr<ListNode*[]> ranked;
+    ListNode** const ranked;
+    ArrayCleanup<ListNode*> releaseRanking;
     const Graph* graph;
     bool trace(const Record& paper, bool incoming, const std::string& back);
     bool comparePapers(const Record& paper, const std::string& back);
@@ -87,15 +112,23 @@ bool Explorer::details(const Record& paper, const std::string& origin) {
 }
 
 struct Traversal {
-    std::unique_ptr<int[]> order, depth, parent;
+    int* const order;
+    ArrayCleanup<int> releaseOrder;
+    int* const depth;
+    ArrayCleanup<int> releaseDepth;
+    int* const parent;
+    ArrayCleanup<int> releaseParent;
     int count;
     Traversal(const Graph& graph, int start, bool incoming)
-        : order(new int[graph.size()]), depth(new int[graph.size()]), parent(new int[graph.size()]),
-          count(graph.bfs(start, incoming, order.get(), depth.get(), parent.get())) {}
+        : order(new int[graph.size()]), releaseOrder(order),
+          depth(new int[graph.size()]), releaseDepth(depth),
+          parent(new int[graph.size()]), releaseParent(parent),
+          count(graph.bfs(start, incoming, order, depth, parent)) {}
 };
 
 void printPath(std::ostream& out, const Graph& g, const Traversal& walk, int end, bool incoming) {
-    auto path = std::make_unique<int[]>(walk.depth[end] + 1);
+    int* path = new int[walk.depth[end] + 1]{};
+    ArrayCleanup releasePath(path);
     int length = 0;
     for (int v = end; v >= 0; v = walk.parent[v]) path[length++] = v;
     for (int i = length - 1; i >= 0; --i) {
@@ -107,7 +140,7 @@ void printPath(std::ostream& out, const Graph& g, const Traversal& walk, int end
 bool Explorer::trace(const Record& paper, bool incoming, const std::string& back) {
     Traversal walk(*graph, paper.idx, incoming);
     out << (incoming ? "Citing papers for " : "References of ") << paper.title << '\n';
-    std::sort(walk.order.get(), walk.order.get() + walk.count, [&](int a, int b) {
+    sortDisplay(walk.order, walk.count, [&](int a, int b) {
         if (walk.depth[a] != walk.depth[b]) return walk.depth[a] < walk.depth[b];
         return graph->nodeAt(a)->rec.id < graph->nodeAt(b)->rec.id;
     });
@@ -133,19 +166,19 @@ bool Explorer::trace(const Record& paper, bool incoming, const std::string& back
     if (!incoming) {
         for (int i = 1; i <= 4; ++i) out << "L" << i << " " << layers[i] << (i == 4 ? '\n' : ' ');
     }
-    return console::readNumber(in, out, "0. Back to " + back + ": ", 0).has_value();
+    return console::readNumber(in, out, "0. Back to " + back + ": ", 0) >= 0;
 }
 
 bool Explorer::comparePapers(const Record& first, const std::string& backLabel) {
     while (true) {
         out << "First paper: " << first.title << "\n1. Search for second paper\n2. Browse categories\n0. Cancel\n";
         auto mode = console::readNumber(in, out, "> ", 2);
-        if (!mode) return false;
-        if (!*mode) return true;
+        if (mode < 0) return false;
+        if (mode == 0) return true;
         const ListNode* second = nullptr;
         // A selection closes the nested picker. EOF closes it without setting second.
         Selection select = [&](int id) { second = index.find(id); return false; };
-        const bool back = *mode == 1 ? search("Compare", select) : categories("Compare", select);
+        const bool back = mode == 1 ? search("Compare", select) : categories("Compare", select);
         if (back) continue;
         if (!second) return false;
         if (second->rec.id == first.id) { out << "Choose a different paper.\n"; continue; }
@@ -163,7 +196,7 @@ bool Explorer::comparePapers(const Record& first, const std::string& backLabel) 
             out << '\n';
         }
         out << shared << " shared reachable references\n";
-        return console::readNumber(in, out, "0. Back to " + backLabel + ": ", 0).has_value();
+        return console::readNumber(in, out, "0. Back to " + backLabel + ": ", 0) >= 0;
     }
 }
 
@@ -179,27 +212,29 @@ bool Explorer::listScreen(const std::string& heading, const std::string& back,
 }
 
 bool Explorer::catalogue() {
-    auto rows = std::make_unique<ListNode*[]>(papers.size());
+    ListNode** rows = new ListNode*[papers.size()]{};
+    ArrayCleanup releaseRows(rows);
     int count = 0;
     for (auto* node = papers.first(); node; node = node->next) rows[count++] = node;
-    return listScreen("Paper catalogue", "Home", "catalogue", rows.get(), count);
+    return listScreen("Paper catalogue", "Home", "catalogue", rows, count);
 }
 
 bool Explorer::mostCited() {
     const int n = papers.size();
     if (n == 0) {
         out << "\nNo papers available.\n0. Back to Home\n";
-        return console::readNumber(in, out, "> ", 0).has_value();
+        return console::readNumber(in, out, "> ", 0) >= 0;
     }
     auto k = console::readNumber(in, out, "How many papers? 1-" + std::to_string(n)
                                  + ", or 0 for Back: ", n);
-    if (!k) return false;
-    if (*k == 0) return true;
-    auto rows = std::make_unique<ListNode*[]>(*k);
-    const int count = topK(ranked.get(), n, *k, rows.get());
+    if (k < 0) return false;
+    if (k == 0) return true;
+    ListNode** rows = new ListNode*[k]{};
+    ArrayCleanup releaseRows(rows);
+    const int count = topK(ranked, n, k, rows);
     const std::string name = "Top " + std::to_string(count);
     return listScreen(name + " | Direct citations received in this dataset",
-                      "Home", name, rows.get(), count, {}, false, "Select rank: ");
+                      "Home", name, rows, count, {}, false, "Select rank: ");
 }
 
 bool Explorer::categories(const std::string& back, const Selection& pick) {
@@ -207,15 +242,16 @@ bool Explorer::categories(const std::string& back, const Selection& pick) {
     for (auto* node = papers.first(); node; node = node->next) ++counts[node->rec.layer];
     return console::showCategories(in, out, back, counts, [&](int layer) {
         const std::string name = console::layerName(layer);
-        auto rows = std::make_unique<ListNode*[]>(counts[layer]);
+        ListNode** rows = new ListNode*[counts[layer]]{};
+        ArrayCleanup releaseRows(rows);
         int count = 0;
         for (auto* node = papers.first(); node; node = node->next)
             if (node->rec.layer == layer) rows[count++] = node;
-        std::sort(rows.get(), rows.get() + count, [](ListNode* a, ListNode* b) {
+        sortDisplay(rows, count, [](ListNode* a, ListNode* b) {
             auto x = console::primaryTopic(a->rec), y = console::primaryTopic(b->rec);
             return x == y ? a->rec.idx < b->rec.idx : x < y;
         });
-        return listScreen(name, "categories", name, rows.get(), count, pick, true);
+        return listScreen(name, "categories", name, rows, count, pick, true);
     });
 }
 
@@ -230,10 +266,14 @@ int Explorer::matches(const std::string& query, ListNode** rows) const {
 bool Explorer::recovery(const std::string& term, const std::string& back,
                         const Selection& pick, bool& leaveSearch) {
     int capacity = 0;
-    for (auto* p = papers.first(); p; p = p->next)
-        capacity += 1 + std::count(p->rec.keywords.begin(), p->rec.keywords.end(), ';');
-    auto tags = std::make_unique<std::string[]>(capacity);
-    auto suggestions = std::make_unique<ListNode*[]>(papers.size());
+    for (auto* p = papers.first(); p; p = p->next) {
+        ++capacity;
+        for (char c : p->rec.keywords) if (c == ';') ++capacity;
+    }
+    std::string* tags = new std::string[capacity]{};
+    ArrayCleanup releaseTags(tags);
+    ListNode** suggestions = new ListNode*[papers.size()]{};
+    ArrayCleanup releaseSuggestions(suggestions);
     int nTags = 0, nGroups = 0;
     const std::string words = " " + normalizeTitle(term) + " ";
     auto sameGroup = [](const Record& a, const Record& b) {
@@ -246,16 +286,23 @@ bool Explorer::recovery(const std::string& term, const std::string& back,
             tag = normalizeTitle(tag);
             tags[nTags++] = tag;
             if (words.find(" " + tag + " ") == std::string::npos) continue;
-            if (std::none_of(suggestions.get(), suggestions.get() + nGroups,
-                    [&](ListNode* other) { return sameGroup(p->rec, other->rec); }))
-                suggestions[nGroups++] = p;
+            int group = 0;
+            while (group < nGroups && !sameGroup(p->rec, suggestions[group]->rec)) ++group;
+            if (group == nGroups) suggestions[nGroups++] = p;
         }
     }
-    std::sort(tags.get(), tags.get() + nTags);
-    nTags = static_cast<int>(std::unique(tags.get(), tags.get() + nTags) - tags.get());
-    auto rows = std::make_unique<ListNode*[]>(papers.size());
+    sortDisplay(tags, nTags, [](const std::string& a, const std::string& b) { return a < b; });
+    int distinct = 0;
+    for (int i = 0; i < nTags; ++i) {
+        if (distinct && tags[distinct - 1] == tags[i]) continue;
+        if (distinct != i) tags[distinct] = tags[i];
+        ++distinct;
+    }
+    nTags = distinct;
+    ListNode** rows = new ListNode*[papers.size()]{};
+    ArrayCleanup releaseRows(rows);
     auto show = [&](const std::string& heading, const std::string& caller, int count) {
-        return listScreen(heading, caller, heading, rows.get(), count, pick);
+        return listScreen(heading, caller, heading, rows, count, pick);
     };
     while (true) {
         out << "\nNo matches for \"" << term << "\".\n";
@@ -264,7 +311,7 @@ bool Explorer::recovery(const std::string& term, const std::string& back,
                 out << "Recognized tag: " << tags[i] << '\n';
         if (!nGroups && nTags) {
             out << "Try:";
-            for (int i = 0; i < std::min(3, nTags); ++i) out << " " << tags[i];
+            for (int i = 0; i < 3 && i < nTags; ++i) out << " " << tags[i];
             out << '\n';
         }
         for (int i = 0; i < nGroups; ++i) {
@@ -288,9 +335,9 @@ bool Explorer::recovery(const std::string& term, const std::string& back,
                 out << "Available keywords\n";
                 for (int i = 0; i < nTags; ++i) out << i+1 << ". " << tags[i] << '\n';
                 auto choice = console::readNumber(in, out, "Keyword (0 for Back): ", nTags);
-                if (!choice) return false;
-                if (!*choice) break;
-                const auto& tag = tags[*choice-1];
+                if (choice < 0) return false;
+                if (choice == 0) break;
+                const auto& tag = tags[choice-1];
                 int count = 0;
                 for (int i = 0; i < papers.size(); ++i) {
                     auto all = ";" + normalizeTitle(ranked[i]->rec.keywords) + ";";
@@ -313,7 +360,7 @@ bool Explorer::recovery(const std::string& term, const std::string& back,
 bool Explorer::search(const std::string& back, const Selection& pick) {
     if (papers.size() == 0) {
         out << "No papers to search.\n";
-        return console::readNumber(in, out, "0. Back to " + back + ": ", 0).has_value();
+        return console::readNumber(in, out, "0. Back to " + back + ": ", 0) >= 0;
     }
     out << "Try: " << papers.first()->rec.title;
     if (!papers.first()->rec.keywords.empty()) out << " | " << papers.first()->rec.keywords;
@@ -326,12 +373,13 @@ bool Explorer::search(const std::string& back, const Selection& pick) {
         if (term == "0") return true;
         const std::string query = normalizeTitle(term);
         if (query.empty()) { out << "Enter a search term.\n"; continue; }
-        auto rows = std::make_unique<ListNode*[]>(papers.size());
-        const int count = matches(query, rows.get());
+        ListNode** rows = new ListNode*[papers.size()]{};
+        ArrayCleanup releaseRows(rows);
+        const int count = matches(query, rows);
         const std::string heading = "Search results for \"" + term + "\"";
         if (count) {
             out << count << (count == 1 ? " result\n" : " results\n");
-            if (!listScreen(heading, "title search", heading, rows.get(), count, pick)) return false;
+            if (!listScreen(heading, "title search", heading, rows, count, pick)) return false;
         } else {
             bool leaveSearch = false;
             if (!recovery(term, back, pick, leaveSearch)) return false;
@@ -350,10 +398,10 @@ bool Explorer::lookup() {
     while (true) {
         out << "\nAdvanced ID lookup\nEnter a paper ID or 0 for Home.\n";
         auto id = console::readNumber(in, out, "> ", std::numeric_limits<int>::max());
-        if (!id) return false;
-        if (*id == 0) return true;
-        const auto hit = index.lookup(*id);
-        printLookup(out, *id, hit);
+        if (id < 0) return false;
+        if (id == 0) return true;
+        const auto hit = index.lookup(id);
+        printLookup(out, id, hit);
         if (hit.node && !details(hit.node->rec, "ID lookup")) return false;
     }
 }
@@ -390,10 +438,10 @@ bool Explorer::diagnostics() {
     while (true) {
         out << "\nDiagnostics\n1. Compare sample lookups\n2. Force a collision\n3. Show timings\n0. Home\n";
         auto choice = console::readNumber(in, out, "> ", 3);
-        if (!choice) return false;
-        if (*choice == 0) return true;
-        if (*choice == 1) compareLookups();
-        if (*choice == 2) {
+        if (choice < 0) return false;
+        if (choice == 0) return true;
+        if (choice == 1) compareLookups();
+        if (choice == 2) {
             RecordList sample;
             HashTable demo(3);
             for (int id : {11, 14, 17}) {
@@ -404,8 +452,8 @@ bool Explorer::diagnostics() {
             printLookup(out, 14, demo.lookup(14));
             printLookup(out, 20, demo.lookup(20));
         }
-        if (*choice == 3) out << measuredTimings;
-        if (!console::readNumber(in, out, "0. Back to Diagnostics: ", 0)) return false;
+        if (choice == 3) out << measuredTimings;
+        if (console::readNumber(in, out, "0. Back to Diagnostics: ", 0) < 0) return false;
     }
 }
 
@@ -417,9 +465,9 @@ void Explorer::home(const std::string& directory) {
             << "2. Browse papers by category\n3. Most cited papers (Top K)\n4. View all papers\n"
             << "5. Look up a paper by ID (advanced)\n6. Diagnostics\n0. Exit\n";
         auto choice = console::readNumber(in, out, "Choice [0-6]: ", 6);
-        if (!choice) return;
-        if (*choice == 0) { out << "Exiting NeuroLineage.\n"; return; }
-        switch (*choice) {
+        if (choice < 0) return;
+        if (choice == 0) { out << "Exiting NeuroLineage.\n"; return; }
+        switch (choice) {
         case 1: if (!search()) return; break;
         case 2: if (!categories("Home")) return; break;
         case 3: if (!mostCited()) return; break;

@@ -1,18 +1,18 @@
-// Component owner: unconfirmed (shared console presentation).
+// Component owner: Unais bin Fahim (console integration and presentation).
 #ifndef CONSOLE_UI_H
 #define CONSOLE_UI_H
 
 #include <functional>
 #include <iosfwd>
-#include <optional>
 #include <string>
 #include "linked_list.h"
 
 namespace console {
 enum class PaperAction { details, references, citing, compare };
 std::string trim(const std::string& text);
-std::optional<int> readNumber(std::istream& in, std::ostream& out,
-                              const std::string& prompt, int maximum);
+// Returns -1 on EOF. Zero is a valid menu choice.
+int readNumber(std::istream& in, std::ostream& out,
+               const std::string& prompt, int maximum);
 const char* layerName(int layer);
 
 // All screens return false on EOF and true on Back.

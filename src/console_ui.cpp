@@ -1,4 +1,4 @@
-// Component owner: unconfirmed (shared console presentation).
+// Component owner: Unais bin Fahim (console integration and presentation).
 #include "console_ui.h"
 
 #include "title_search.h"
@@ -13,22 +13,22 @@ std::string trim(const std::string& text) {
     return text.substr(start, text.find_last_not_of(spaces) - start + 1);
 }
 
-static std::optional<int> parseNumber(const std::string& line, int maximum) {
-    if (line.empty() || line.front() < '0' || line.front() > '9') return std::nullopt;
+static int parseNumber(const std::string& line, int maximum) {
+    if (line.empty() || line.front() < '0' || line.front() > '9') return -1;
     int number = 0;
     const char* end = line.data() + line.size();
     auto parsed = std::from_chars(line.data(), end, number);
     if (parsed.ec == std::errc{} && parsed.ptr == end && number <= maximum) return number;
-    return std::nullopt;
+    return -1;
 }
 
-std::optional<int> readNumber(std::istream& in, std::ostream& out,
-                              const std::string& prompt, int maximum) {
+int readNumber(std::istream& in, std::ostream& out,
+               const std::string& prompt, int maximum) {
     std::string line;
     while (true) {
         out << prompt << std::flush;
-        if (!std::getline(in, line)) return std::nullopt;
-        if (auto number = parseNumber(trim(line), maximum)) return number;
+        if (!std::getline(in, line)) return -1;
+        if (int number = parseNumber(trim(line), maximum); number >= 0) return number;
         if (maximum == 0) out << "Enter 0 to go back.\n";
         else out << "Enter a whole number from 0 to " << maximum << ".\n";
     }
@@ -74,9 +74,9 @@ bool showDetails(std::istream& in, std::ostream& out, const Record& paper,
         if (action) out << "1. Explore references\n2. Explore citing papers\n3. Compare shared references\n";
         out << "0. Back to " << origin << '\n';
         auto choice = readNumber(in, out, "> ", action ? 3 : 0);
-        if (!choice) return false;
-        if (*choice == 0) return true;
-        if (!action(*choice)) return false;
+        if (choice < 0) return false;
+        if (choice == 0) return true;
+        if (!action(choice)) return false;
     }
 }
 
@@ -89,9 +89,9 @@ bool showCategories(std::istream& in, std::ostream& out, const std::string& back
         }
         out << "0. Back to " << back << '\n';
         auto choice = readNumber(in, out, "> ", 4);
-        if (!choice) return false;
-        if (*choice == 0) return true;
-        if (!openLayer(*choice)) return false;
+        if (choice < 0) return false;
+        if (choice == 0) return true;
+        if (!openLayer(choice)) return false;
     }
 }
 
@@ -120,7 +120,7 @@ bool showRows(std::istream& in, std::ostream& out, const std::string& heading,
                 << "M. Compare shared references with another paper\n";
         }
         out << "0. Back to " << back << '\n';
-        std::optional<int> row;
+        int row = -1;
         PaperAction action = PaperAction::details;
         if (hasActions) {
             while (true) {
@@ -129,7 +129,7 @@ bool showRows(std::istream& in, std::ostream& out, const std::string& heading,
                 if (!std::getline(in, key)) return false;
                 key = trim(key);
                 row = parseNumber(key, count);
-                if (row) break;
+                if (row >= 0) break;
                 if (key == "r" || key == "R") action = PaperAction::references;
                 else if (key == "c" || key == "C") action = PaperAction::citing;
                 else if (key == "m" || key == "M") action = PaperAction::compare;
@@ -144,12 +144,12 @@ bool showRows(std::istream& in, std::ostream& out, const std::string& heading,
         } else {
             row = readNumber(in, out, prompt, count);
         }
-        if (!row) return false;
-        if (*row == 0) {
+        if (row < 0) return false;
+        if (row == 0) {
             if (action == PaperAction::details) return true;
             continue;
         }
-        const int id = rows[*row - 1]->rec.id;
+        const int id = rows[row - 1]->rec.id;
         if (action == PaperAction::details ? !openPaper(id) : !runAction(id, action)) return false;
     }
 }

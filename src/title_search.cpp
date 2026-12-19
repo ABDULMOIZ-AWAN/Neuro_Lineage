@@ -1,4 +1,4 @@
-// Component owner: unconfirmed (title and keyword matching).
+// Title and keyword matching for console searches.
 #include "title_search.h"
 #include <sstream>
 
