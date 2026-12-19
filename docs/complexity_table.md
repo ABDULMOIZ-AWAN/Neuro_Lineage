@@ -11,3 +11,4 @@ Let N be the number of papers, M the number of hash buckets, α = N/M and E the 
 
 With no index, loading N distinct records scans lists of lengths 0 through N−1 for duplicate IDs. The N(N−1)/2 ID comparisons alone cost Θ(N²), separate from CSV parsing, keyword validation and string copies. Production uses a 101-bucket index for both the duplicate check and insertion. At bounded load factor with well-distributed IDs the expected total lookup/insertion work is Θ(N). A fixed bucket count does not keep the load factor bounded as N grows.
 
+The loader checks repeated edges against previously accepted pairs, which can take Θ(E²) total. Formatting traversal results adds sorting and path reconstruction to BFS itself. DFS recursion depth can reach N.

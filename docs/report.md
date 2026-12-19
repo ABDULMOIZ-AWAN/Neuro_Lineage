@@ -66,3 +66,26 @@ Both production and console8 exercised all six options on the normal CLI. Checks
 Scope, individual command results and remaining member work are in the [current test plan](test_plan.md). The [B and D rehearsal](demo.md) follows the same functions and production Top 5.
 
 ## Attribution and individual contributions
+
+The team completed the four project components. All nine course test executables passed, including the production integration test. The project began with supplied interfaces for the linked list, hash index, graph and ranker. Individual lab sources and any reused teammate code still need to be identified for the report. [Test results](test_plan.md#results-by-file) | [Implementation and test credits](attribution.md)
+
+### File ownership
+
+The team confirmed the following role split on 8 December 2026 (Week 14). Abdul Moiz owns storage, Mohammed Abdullah owns validation and lookup, Abdullah Sethi owns the graph and traversals, Faeza Aamir owns ranking, and Owais bin Fahim owns testing and integration. The production worksheets record the calculation and reviewer assignments and the results of the dated cross-check. [Production cross-check](../data/expected/hand_answers.md#production-cross-check-8-december-2026-week-14)
+
+The labels below identify component responsibility. Each filename pair gives the header and its implementation where both exist. The assessed unit tests belong to the corresponding component owner. The independent verification files fall under testing and integration. The case matrix records individual feature reviewers. [Test plan](test_plan.md#owner-case-matrix)
+
+| Component owner | Files and scope |
+|---|---|
+| Abdul Moiz | `include/linked_list.h`, `src/linked_list.cpp`, `tests/test_list.cpp`. Storage and record loading in the shared loader files below. |
+| Mohammed Abdullah | `include/hash_table.h`, `src/hash_table.cpp`, `include/record_index.h`, `tests/test_hash.cpp`, `timing/timing.cpp`, `include/timing_snapshot.h`. Lookup, diagnostics and hash/list timing. Record and edge validation in the shared loader. |
+| Abdul Moiz and Mohammed Abdullah | `include/loader.h`, `src/loader.cpp`, `src/loader_csv.h`, `src/loader_csv.cpp`, `tests/test_loader.cpp`. Abdul Moiz handles record loading. Mohammed Abdullah handles record and edge validation. Both paths use the CSV reader. |
+| Abdullah Sethi | `include/graph.h`, `src/graph.cpp`, `include/int_queue.h`, `src/int_queue.cpp`, `tests/test_graph.cpp`. Graph storage and traversals. |
+| Faeza Aamir | `include/ranking.h`, `src/ranking.cpp`, `tests/test_ranking.cpp`. Merge sort and Top K. |
+| Owais bin Fahim | `src/main.cpp`, `include/console.h`, `src/console.cpp` for integration. In `src/console.cpp`, Mohammed Abdullah covers lookup and diagnostics, Abdullah Sethi traversal and Faeza Aamir Top K. |
+| Owais bin Fahim | `include/check.h`, `tests/test_{edge_cases,integration,console_ui,smoke}.cpp`, `tests/test_dataset_checker.py`, `tools/verify.py`, every `tools/check_*.cpp` and `tools/check_*.py`, and all sources and headers under `tools/cases/`. Testing and integration, including independent checks. |
+| Individual owner unconfirmed | `include/record.h` is the shared team schema. The agreed split does not assign the generic presentation helpers `include/console_ui.h`, `src/console_ui.cpp`, the text-matching helpers `include/title_search.h`, `src/title_search.cpp`, or the proposed, unimplemented preparation script `tools/build_dataset.py` to an individual. |
+
+**Owner labels before this review.** Six headers already named a component owner: `linked_list.h`, `loader.h`, `hash_table.h`, `graph.h`, `int_queue.h` and `ranking.h` in `include/`. All nine `tests/*.cpp` named the responsible person under the earlier label “Responsible member.” The names agreed with the supplied split. The loader wording needed the validation boundary made explicit. Every other source, header and Python file in the table lacked a named owner label. The table and comments now use “Component owner” and flag unconfirmed assignments.
+
+### Individual contribution statements

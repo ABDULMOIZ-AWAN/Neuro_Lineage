@@ -29,3 +29,27 @@ The first tag gives self-driving (404, 405, 406, 410), robotics (401, 402, 403),
 
 The runtime pairs come from the workbook's Verified edges sheet described above. The process used to establish each bibliography match and any human spot-checks must be supported by the workbook evidence and team records. The separate Python checker validates the exported structure and counts.
 
+## PDF citation spot-check log
+
+On 12 December 2026 (Week 14), the bibliography cross-check covered ten production pairs across five citing PDFs. Each link opens the citing paper at the bibliography page. The row number points to the supplied workbook's `Verification log`. The student reviewer follows the citing paper. Abdul Moiz checked Layer 1, Faeza Aamir checked Layer 2, and Abdullah Sethi checked Layer 3. In Layer 4, Abdullah Sethi checked robotics, Abdul Moiz checked self-driving, and Faeza Aamir checked energy and medical imaging.
+
+| Citing ID | Cited ID | Cited work | Reference in citing PDF | Workbook row | Student reviewer |
+|---:|---:|---|---|---:|---|
+| 202 | 102 | Duchi et al., adaptive subgradient methods | [Ref. 30, p. 26](https://arxiv.org/pdf/1906.06821#page=26) | 8 | Faeza Aamir |
+| 202 | 103 | Kingma and Ba, Adam | [Ref. 33, p. 26](https://arxiv.org/pdf/1906.06821#page=26) | 9 | Faeza Aamir |
+| 202 | 104 | Polyak, convergence of iteration methods | [Ref. 102, p. 27](https://arxiv.org/pdf/1906.06821#page=27) | 10 | Faeza Aamir |
+| 204 | 102 | Duchi et al., adaptive subgradient methods | [Ref. 7, p. 10](https://arxiv.org/pdf/1907.08610#page=10) | 14 | Faeza Aamir |
+| 204 | 104 | Polyak, convergence of iteration methods | [Ref. 33, p. 11](https://arxiv.org/pdf/1907.08610#page=11) | 16 | Faeza Aamir |
+| 305 | 206 | Srivastava et al., dropout | [Ref. 33, p. 9](https://arxiv.org/pdf/1608.06993#page=9) | 42 | Abdullah Sethi |
+| 305 | 208 | Ioffe and Szegedy, batch normalization | [Ref. 14, p. 9](https://arxiv.org/pdf/1608.06993#page=9) | 43 | Abdullah Sethi |
+| 306 | 206 | Srivastava et al., dropout | [Ref. 27, p. 14](https://arxiv.org/pdf/1605.07146#page=14) | 44 | Abdullah Sethi |
+| 306 | 208 | Ioffe and Szegedy, batch normalization | [Ref. 15, p. 14](https://arxiv.org/pdf/1605.07146#page=14) | 45 | Abdullah Sethi |
+| 307 | 208 | Ioffe and Szegedy, batch normalization | [Ref. 14, p. 10](https://arxiv.org/pdf/1612.01105#page=10) | 46 | Abdullah Sethi |
+
+## Paper 401 and the density target
+
+The project plan calls for at least two citations from each application paper into layers 1 through 3. The replacement paper 401 has one documented match, paper 305 (DenseNet). Workbook row 52 locates the unnumbered entry on printed page 1444. The bibliography cites the 2017 conference version, and the catalogue uses the 2016 preprint year. The audit sheet records that the earlier candidate 401 to 304 was absent from the replacement bibliography. The frozen edge list therefore retains only 401 to 305. [Citing PDF, page 15](https://jf2.hep.com.cn/32a35aa337904657a56731d15fc6fc7a.pdf?response-content-disposition=attachment%3B+filename%3D%22%E5%9F%BA%E4%BA%8E%E6%B3%A8%E6%84%8F%E5%8A%9B%E7%9A%84%E9%AB%98%E6%95%88%E6%9C%BA%E5%99%A8%E4%BA%BA%E6%8A%93%E5%8F%96%E6%A3%80%E6%B5%8B%E7%BD%91%E7%BB%9C.pdf%22#page=15)
+
+## Edges added by hand (only after checking the PDF)
+| Edge | Added by | Reason |
+|---|---|---|
