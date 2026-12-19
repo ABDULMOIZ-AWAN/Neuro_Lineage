@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Component owner: Owais bin Fahim (independent verification).
+# Component owner: Unais bin Fahim (independent verification).
 """Validate the frozen production CSV pair or a synthetic legacy fixture.
 
 Usage: python tools/check_dataset.py [--fixture] records.csv edges.csv

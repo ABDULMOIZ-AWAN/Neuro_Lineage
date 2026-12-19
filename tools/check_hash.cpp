@@ -1,5 +1,4 @@
-// Component owner: Owais bin Fahim (independent verification).
-// Independent checkpoint driver. Members write their assessed unit tests separately.
+// Component owner: Unais bin Fahim (independent verification).
 #include "check.h"
 #include "hash_table.h"
 #include "loader.h"

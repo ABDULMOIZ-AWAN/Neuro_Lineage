@@ -1,4 +1,4 @@
-# Component owner: Owais bin Fahim (independent verification).
+# Component owner: Unais bin Fahim (independent verification).
 """Drive the normal CLI with the walkthrough inputs. Run from the project root."""
 from pathlib import Path
 from tempfile import TemporaryDirectory

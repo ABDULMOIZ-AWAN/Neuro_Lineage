@@ -1,4 +1,4 @@
-// Component owner: Owais bin Fahim (independent verification).
+// Component owner: Unais bin Fahim (independent verification).
 // Independent integration and console verification using the production loader and ranker.
 #include "check.h"
 #include "console.h"

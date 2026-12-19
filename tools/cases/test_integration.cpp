@@ -1,5 +1,6 @@
-// Component owner: Owais bin Fahim (independent verification).
+// Component owner: Unais bin Fahim (independent verification).
 #include "fixture.h"
+#include "id_order.h"
 
 namespace {
 void checkPath(const Catalogue& f, const Walk& walk, int destination, const IDs& expected) {
@@ -44,11 +45,11 @@ int main() {
     });
     cases::run("Real BFS", [] {
         Catalogue f;
-        Walk w(*f.graph,f.paper(410)->rec.idx);
+        Walk w(f.graph,f.paper(410)->rec.idx);
         std::vector<IDs> hops(4);
         for (int i : w.order) hops.at(w.depth.at(i)).push_back(w.id(i));
         // Membership per distance is independent of the order in which a layer is displayed.
-        for (auto& layer : hops) std::sort(layer.begin(),layer.end());
+        for (auto& layer : hops) orderIds(layer.data(), static_cast<int>(layer.size()));
         EXPECT(hops[0], IDs({410}));
         EXPECT(hops[1], IDs({307,309,310}));
         EXPECT(hops[2], IDs({207,208}));
@@ -72,17 +73,17 @@ int main() {
     });
     cases::run("Cross-feature query", [] {
         Catalogue f("data/fixtures/console8");
-        Walk a(*f.graph,f.paper(41)->rec.idx), b(*f.graph,f.paper(43)->rec.idx);
+        Walk a(f.graph,f.paper(41)->rec.idx), b(f.graph,f.paper(43)->rec.idx);
         IDs shared;
         for (int i : a.order)
             if (a.depth[i] > 0 && b.depth[i] > 0) shared.push_back(a.id(i));
-        std::sort(shared.begin(),shared.end());
+        orderIds(shared.data(), static_cast<int>(shared.size()));
         EXPECT(shared, IDs({11,21}));
         checkPath(f,a,21,{41,21});
         checkPath(f,b,21,{43,32,21});
         checkPath(f,a,11,{41,21,11});
         checkPath(f,b,11,{43,32,21,11});
-        for (int id : {41,43,21,11}) EXPECT(f.graph->nodeAt(f.paper(id)->rec.idx), f.list.findById(id));
+        for (int id : {41,43,21,11}) EXPECT(f.graph.nodeAt(f.paper(id)->rec.idx), f.list.findById(id));
     });
     return cases::finish();
 }

@@ -1,4 +1,4 @@
-// Component owner: Owais bin Fahim (independent verification).
+// Component owner: Unais bin Fahim (independent verification).
 #pragma once
 #include "cases.h"
 #include "console.h"
@@ -7,7 +7,6 @@
 #include "ranking.h"
 #include <filesystem>
 #include <fstream>
-#include <memory>
 #include <utility>
 
 using IDs = std::vector<int>;
@@ -47,8 +46,9 @@ struct Catalogue {
     HashTable index{101};
     LoadStats stats{};
     std::vector<EdgePair> edges;
-    std::unique_ptr<Graph> graph;
-    explicit Catalogue(const fs::path& records, const fs::path& citations) {
+    Graph graph;
+private:
+    int loadFixture(const fs::path& records, const fs::path& citations) {
         const int count = loadRecords(records.string(), list, &index, stats);
         if (count < 0) throw std::runtime_error("record fixture load failed: " + records.string());
         const int capacity = countDataLines(citations.string());
@@ -57,10 +57,14 @@ struct Catalogue {
         const int accepted = loadEdges(citations.string(), list, &index, edges.data(), capacity, stats, LaterYear::reject);
         if (accepted < 0) throw std::runtime_error("edge fixture load failed");
         edges.resize(accepted);
-        graph = std::make_unique<Graph>(count);
-        for (auto* p : nodes(list)) graph->setNode(p->rec.idx, p);
+        return count;
+    }
+public:
+    explicit Catalogue(const fs::path& records, const fs::path& citations)
+        : graph(loadFixture(records, citations)) {
+        for (auto* p : nodes(list)) graph.setNode(p->rec.idx, p);
         for (auto e : edges)
-            if (!graph->addEdge(paper(e.fromId)->rec.idx, paper(e.toId)->rec.idx))
+            if (!graph.addEdge(paper(e.fromId)->rec.idx, paper(e.toId)->rec.idx))
                 throw std::runtime_error("graph rejected an accepted citation");
     }
     explicit Catalogue(const fs::path& dir = "data") : Catalogue(dir/"records.csv", dir/"edges.csv") {}
@@ -77,7 +81,7 @@ struct Catalogue {
     std::string console(const std::string& keys) const {
         std::istringstream in(keys);
         std::ostringstream out;
-        runConsole(in, out, "fixture", list, index, edges.data(), static_cast<int>(edges.size()), graph.get());
+        runConsole(in, out, "fixture", list, index, edges.data(), static_cast<int>(edges.size()), &graph);
         return out.str();
     }
 };

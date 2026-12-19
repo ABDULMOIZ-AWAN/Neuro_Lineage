@@ -1,4 +1,4 @@
-// Component owner: Owais bin Fahim (independent verification).
+// Component owner: Unais bin Fahim (independent verification).
 #pragma once
 // Independent verification harness.
 #include "check.h"

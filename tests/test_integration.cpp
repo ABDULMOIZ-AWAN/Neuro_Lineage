@@ -1,4 +1,4 @@
-// Component owner: Owais bin Fahim (testing and integration).
+// Component owner: Unais bin Fahim (testing and integration).
 #include "check.h"
 #include "graph.h"
 #include "hash_table.h"

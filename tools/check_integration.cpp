@@ -1,6 +1,7 @@
-// Component owner: Owais bin Fahim (independent verification).
+// Component owner: Unais bin Fahim (independent verification).
 // Independent verification; the team supplies its own assessed integration test and hand tally.
 #include "check.h"
+#include "cases/id_order.h"
 #include "graph.h"
 #include "hash_table.h"
 #include "loader.h"
@@ -38,7 +39,7 @@ int main() {
     CHECK(count == 8 && order[0] == root->rec.idx);
     if (count != 8) return checkSummary();
     for (int i = 1; i < count; ++i) ids[i-1] = graph.nodeAt(order[i])->rec.id;
-    std::sort(ids, ids + count-1);
+    orderIds(ids, count - 1);
     const int reachable[]{102, 103, 207, 208, 307, 309, 310};
     CHECK(std::equal(ids, ids + count-1, reachable));
     ListNode* ranking[n]{};

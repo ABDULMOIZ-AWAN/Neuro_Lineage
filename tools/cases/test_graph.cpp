@@ -1,5 +1,6 @@
-// Component owner: Owais bin Fahim (independent verification).
+// Component owner: Unais bin Fahim (independent verification).
 #include "fixture.h"
+#include "id_order.h"
 
 namespace {
 struct Network {
@@ -48,8 +49,8 @@ int main() {
         EXPECT(f.graph.dfs(0,false,order.data()), 3);
         EXPECT(order, IDs({0,2,1}));
         auto bfs = Walk(f.graph,0).order;
-        std::sort(order.begin(),order.end());
-        std::sort(bfs.begin(),bfs.end());
+        orderIds(order.data(), static_cast<int>(order.size()));
+        orderIds(bfs.data(), static_cast<int>(bfs.size()));
         EXPECT(order, IDs({0,1,2}));
         EXPECT(bfs, order);
     });

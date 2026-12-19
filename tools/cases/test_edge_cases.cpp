@@ -1,4 +1,4 @@
-// Component owner: Owais bin Fahim (independent verification).
+// Component owner: Unais bin Fahim (independent verification).
 #include "fixture.h"
 
 int main(int argc, char** argv) {
@@ -23,7 +23,7 @@ int main(int argc, char** argv) {
         EXPECT(f.stats.edgesLoaded, 0);
         EXPECT(ids(f.ranked()), IDs({88}));
         EXPECT(f.paper(88)->rec.inDegree, 0);
-        EXPECT(Walk(*f.graph,f.paper(88)->rec.idx).visited(), IDs({88}));
+        EXPECT(Walk(f.graph,f.paper(88)->rec.idx).visited(), IDs({88}));
     });
     cases::run("Required - duplicate ID", [&] {
         setup("7,Original,2000,1\n7,Replacement,2010,2\n","");
@@ -66,7 +66,7 @@ int main(int argc, char** argv) {
         for (auto reason : {"self-loop","duplicate citation","unknown cited ID 99"})
             cases::contains(messages.log.str(),reason);
         EXPECT(IDs({f.paper(1)->rec.inDegree,f.paper(2)->rec.inDegree,f.paper(3)->rec.inDegree}), IDs({1,1,0}));
-        EXPECT(Walk(*f.graph,f.paper(3)->rec.idx).visited(), IDs({3,2,1}));
+        EXPECT(Walk(f.graph,f.paper(3)->rec.idx).visited(), IDs({3,2,1}));
     });
     return cases::finish();
 }

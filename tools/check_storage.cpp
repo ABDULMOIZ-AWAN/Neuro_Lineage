@@ -1,5 +1,4 @@
-// Component owner: Owais bin Fahim (independent verification).
-// Checkpoint verification driver. Course members write their assessed unit tests separately.
+// Component owner: Unais bin Fahim (independent verification).
 #include "check.h"
 #include "loader.h"
 
@@ -7,7 +6,7 @@
 #include <fstream>
 #include <iostream>
 #include <sstream>
-#include <memory>
+#include "array_cleanup.h"
 
 namespace {
 namespace fs = std::filesystem;
@@ -148,8 +147,9 @@ void checkProduction() {
     int capacity = countDataLines("data/edges.csv");
     CHECK(capacity == 82);
     if (capacity != 82) return;
-    auto edges = std::make_unique<EdgePair[]>(capacity);
-    CHECK(loadEdges("data/edges.csv", list, nullptr, edges.get(), capacity, stats) == 82);
+    EdgePair* edges = new EdgePair[capacity]{};
+    ArrayCleanup releaseEdges(edges);
+    CHECK(loadEdges("data/edges.csv", list, nullptr, edges, capacity, stats) == 82);
     CHECK(stats.edgesLoaded == 82 && stats.edgesRejected == 0);
     int total = 0;
     int tagged = 0;

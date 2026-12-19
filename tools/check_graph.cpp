@@ -1,4 +1,4 @@
-// Component owner: Owais bin Fahim (independent verification).
+// Component owner: Unais bin Fahim (independent verification).
 // Independent verification. Indices are intentionally different from paper IDs.
 #include "check.h"
 #include "graph.h"

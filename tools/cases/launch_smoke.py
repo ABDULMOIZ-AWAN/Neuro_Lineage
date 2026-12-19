@@ -1,4 +1,4 @@
-# Component owner: Owais bin Fahim (independent verification).
+# Component owner: Unais bin Fahim (independent verification).
 """Capture actual process results for the six independent C++ smoke assertions."""
 from pathlib import Path
 import subprocess

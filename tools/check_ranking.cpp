@@ -1,5 +1,4 @@
-// Component owner: Owais bin Fahim (independent verification).
-// Independent Track B verification. Assessed member tests belong in tests/test_ranking.cpp.
+// Component owner: Unais bin Fahim (independent verification).
 #include "check.h"
 #include "ranking.h"
 

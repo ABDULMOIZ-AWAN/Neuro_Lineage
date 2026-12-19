@@ -1,4 +1,4 @@
-// Component owner: Owais bin Fahim (testing and integration).
+// Component owner: Unais bin Fahim (testing and integration).
 // UI verification: numeric input, title matching, selection by stable ID,
 // returning to search/catalogue rows, category navigation and nested EOF.
 // Full menu walkthroughs run in tools/cases/test_console_ui.cpp and the CLI drivers.
@@ -23,7 +23,7 @@ void inputChecks() {
     std::ostringstream out;
     CHECK(console::readNumber(ids, out, "> ", std::numeric_limits<int>::max()) == 2147483647);
     CHECK(console::readNumber(ids, out, "> ", 0) == 0);
-    CHECK(!console::readNumber(ids, out, "> ", 0));
+    CHECK(console::readNumber(ids, out, "> ", 0) == -1);
 }
 
 void titleChecks() {

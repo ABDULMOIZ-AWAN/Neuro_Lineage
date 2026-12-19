@@ -1,4 +1,4 @@
-# Component owner: Owais bin Fahim (independent verification).
+# Component owner: Unais bin Fahim (independent verification).
 """Fresh GCC build and regressions. Run in the live project root. Outputs go to a temp dir."""
 import argparse
 import os
