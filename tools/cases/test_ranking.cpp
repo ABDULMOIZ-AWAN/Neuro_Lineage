@@ -1,4 +1,4 @@
-// Component owner: Unais bin Fahim (independent verification).
+// Test responsibility: Faeza Aamir (ranking and Top K).
 #include "fixture.h"
 namespace {
 void sort(std::vector<ListNode*>& rows, int lo, int hi) {

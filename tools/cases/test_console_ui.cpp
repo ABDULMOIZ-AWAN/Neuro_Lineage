@@ -1,4 +1,4 @@
-// Component owner: Unais bin Fahim (independent verification).
+// Test responsibility: Unais bin Fahim (console integration), with feature owners listed in docs/test_plan.md.
 #include "fixture.h"
 #include "timing_snapshot.h"
 

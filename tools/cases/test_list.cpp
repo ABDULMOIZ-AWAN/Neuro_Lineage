@@ -1,4 +1,4 @@
-// Component owner: Unais bin Fahim (independent verification).
+// Test responsibility: Abdul Moiz (linked-list storage).
 #include "fixture.h"
 
 int main() {

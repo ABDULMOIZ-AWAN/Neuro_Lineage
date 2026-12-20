@@ -1,4 +1,4 @@
-// Title and keyword matching for console searches.
+// Component owner: Mohammed Abdullah (title and keyword matching).
 #ifndef TITLE_SEARCH_H
 #define TITLE_SEARCH_H
 #include <string>

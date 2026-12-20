@@ -1,4 +1,4 @@
-// Component owner: Unais bin Fahim (independent verification).
+// Test responsibility: Unais bin Fahim (integration), with component owners listed in docs/test_plan.md.
 #include "fixture.h"
 #include "id_order.h"
 

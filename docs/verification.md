@@ -16,7 +16,21 @@ All nine course test executables passed, covering 499 assertions. The independen
 
 **Hand checks.** The team reports completing the traversal from paper 410 and the Top 5 citation tally by hand. The table identifies the component owners and assigned roles.
 
-**Worked examples.** The five worked examples cover Toy6 and Sample20 ranking, Toy6 traversals and cycle detection, Sample20 reachability, BFS and DFS from paper 410, and the production Top 5. The [six-page packet](worksheets/verification.pdf) contains a summary and five computer-generated worksheets.
+### Worked examples by component
+
+The [calculation packet](worksheets/verification.pdf) contains five generated examples. The links below open the corresponding project worksheets. Component owners are responsible for explaining the results. The [assignment table](../data/expected/hand_answers.md#comparison-and-member-verification) lists the separate calculation and review roles.
+
+| Worked example | Component owner | Result checked against the CSV files |
+| --- | --- | --- |
+| [Production traversal from 410](worksheets/examples/production-bfs.png) | Abdullah Sethi | BFS and DFS reach the same seven other papers. The shortest path to 102 is 410 ? 307 ? 208 ? 102. |
+| [Production citation tally and Top 5](worksheets/examples/production-top5.png) | Faeza Aamir | The 82 citations rank 103 (9), 102 (8), 208 (8), 206 (6) and 305 (6) first. Paper 305 wins the ID tie with 307. |
+| [Toy6 and Sample20 ranking](worksheets/examples/fixture-ranking.png) | Faeza Aamir | Toy6 ranks 1, 3, 2, 4, 5, 6. The Sample20 Top 5 are 10, 9, 13, 8, 11. Mohammed Abdullah is assigned the first tally. |
+| [Toy6 traversals and cycle](worksheets/examples/toy6-traversals.png) | Abdullah Sethi | From 6, BFS visits 6, 5, 3, 4, 1, 2 and DFS visits 6, 5, 3, 1, 4, 2. In the cycle fixture, the return edge to 1 adds no new vertex. |
+| [Sample20 reachability](worksheets/examples/sample20-bfs.png) | Abdullah Sethi | Paper 20 reaches 16 other papers. Eighteen other papers reach 1. Paper 19 is isolated. |
+
+**Reading the tally sheets.** In [Sample20](../data/fixtures/sample20_records.csv), papers 9 (2000) and 13 (2012) each have three citations. Paper 4 has one. Among the zero-count papers, 19 (1999) precedes 18 (2018) and 20 (2020). In the [production catalogue](../data/records.csv), paper 306 dates to 2016 and receives one citation.
+
+### Test comparisons
 
 **Automated cross-check.** A separate calculation from the CSV files reproduced the seven reachable papers, all 38 citation counts and the Top 5. The table lists the comparison results.
 

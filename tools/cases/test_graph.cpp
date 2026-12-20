@@ -1,4 +1,4 @@
-// Component owner: Unais bin Fahim (independent verification).
+// Test responsibility: Abdullah Sethi (graph and traversal).
 #include "fixture.h"
 #include "id_order.h"
 

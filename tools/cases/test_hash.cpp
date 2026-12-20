@@ -1,4 +1,4 @@
-// Component owner: Unais bin Fahim (independent verification).
+// Test responsibility: Mohammed Abdullah (hash lookup).
 #include "fixture.h"
 
 namespace {

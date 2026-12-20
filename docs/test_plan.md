@@ -10,7 +10,7 @@ The nine groups of six independent scenarios live in [tools/cases/](../tools/cas
 
 ### Test owners and commands
 
-The table lists the six assessed files and the members responsible for running them. The [case matrix](#owner-case-matrix) gives each owner's six scenarios, fixtures and expected outputs. From the project root on Linux, run the command for the file you change. On Windows the shared rerun is `python -B tools/verify.py --suite assessed`.
+The table lists the six assessed files and the members responsible for running them. The [case matrix](#owner-case-matrix) gives six scenarios per independent test file, with owners, fixtures and expected outputs. From the project root on Linux, run the command for the file you change. On Windows the shared rerun is `python -B tools/verify.py --suite assessed`.
 
 | Registered owner | Assessed file and responsibility | Linux rerun |
 |---|---|---|
@@ -48,9 +48,9 @@ Windows used MinGW GCC 16.2.0 with C++17, `-O2 -Wall -Wextra -Wpedantic -Werror`
 
 **Course unit-test minimum.** List, hash, graph and ranking each exercise at least three scenarios. UI and the smoke harness contribute zero to the 12 component unit tests.
 
-**Abdul Moiz and Faeza Aamir handoff.** The owner matrix below gives exact inputs and expected outputs for each member to use when writing personal tests. Abdul Moiz owns the six list cases, the four records-side loader cases and the records-file part of the boundary case. The existing course loader tests check first-record retention and continued loading on a duplicate, but lack explicit checks for five-column field values, empty legacy tags and malformed-record recovery with line diagnostics. The independent records suite covers all three. Mohammed Abdullah owns edge validation, counting and buffer protection. The course loader file keeps its unknown-endpoint and duplicate/self-loop checks in separately named edge cases.
+**Storage and validation.** Abdul Moiz owns the six list cases, the four records-side loader cases and the records-file part of the boundary case. The existing course loader tests check first-record retention and continued loading on a duplicate, but lack explicit checks for five-column field values, empty legacy tags and malformed-record recovery with line diagnostics. The independent records suite covers all three. Mohammed Abdullah owns edge validation, counting and buffer protection. The course loader file keeps its unknown-endpoint and duplicate/self-loop checks in separately named edge cases.
 
-Faeza Aamir owns the six ranking cases in the matrix. The existing course file exercises Toy6, both tie-breaks, inclusive bounds and K=0,1,N,>N. A dedicated case where a newer, more-cited paper beats an older one remains for the owner (IDs 2 then 1). The six independent ranking scenarios already exercise that distinction. The assignment table gives the Linux rerun commands; for Abdul Moiz's list run `make -B test_list && ./test_list`.
+**Ranking.** Faeza Aamir owns the six independent ranking cases. They include a higher citation count taking priority over an earlier year. The course file covers Toy6, both tie-breaks, inclusive bounds and K equal to zero, one, the catalogue size or more.
 
 **Mandatory cases and integration.** The five named edge cases passed 22 assertions in Unais bin Fahim's course file. The production integration executable passed 195 assertions including all 38 address identities, the complete reach from 410, and Top 5 on the same catalogue. The reachable papers and the ordered Top 5 match the computed CSV references.
 
@@ -58,9 +58,9 @@ Faeza Aamir owns the six ranking cases in the matrix. The existing course file e
 
 ### Owner case matrix
 
-Production means `data/records.csv` and `data/edges.csv`. Console8 means `data/fixtures/console8/`. Toy6 uses `data/fixtures/toy6_{records,edges}.csv`. Synthetic CSVs use the normal header followed by the listed rows. Unspecified synthetic graph vertices share a year; vertex indices follow the given ID order. The result column records the independent executable. The owner column identifies the members responsible for each scenario. The five **Required** rows under `test_edge_cases.cpp` are the handout's mandatory cases.
+Production means `data/records.csv` and `data/edges.csv`. Console8 means `data/fixtures/console8/`. Toy6 uses `data/fixtures/toy6_{records,edges}.csv`. Synthetic CSVs use the normal header followed by the listed rows. Unspecified synthetic graph vertices share a year; vertex indices follow the given ID order. The result column records the independent executable. The owner column identifies the members responsible for each scenario. The five **Required** rows under `test_edge_cases.cpp` are the handout's mandatory cases. Unais bin Fahim coordinates the test run. Joint owners share responsibility for the outcome of a single case.
 
-| Course file | Named scenario | Owner | Requirement, fixture input and expected result | Independent result |
+| Independent file in `tools/cases/` | Named scenario | Scenario owners | Requirement, fixture input and expected result | Independent result |
 |---|---|---|---|---|
 | test_list.cpp | Empty list | Abdul Moiz | New list, lookup 42 → size 0, null head and miss. | Pass |
 | test_list.cpp | Single insert | Abdul Moiz | Append 30 → size 1, head is returned pointer, next null. | Pass |
@@ -104,7 +104,7 @@ Production means `data/records.csv` and `data/edges.csv`. Console8 means `data/f
 | test_integration.cpp | Real BFS | Unais bin Fahim and Abdullah Sethi | Start 410 → hops {307,309,310}, {207,208}, {102,103} only. Parent path to 102 is 410→307→208→102. Verify each pair in the accepted edges. | Pass |
 | test_integration.cpp | Real Top 5 | Unais bin Fahim and Faeza Aamir | Frozen pair → Top 5 IDs 103,102,208,206,305, counts 9/8/8/6/6. Each selected pointer equals its index entry. Original list order survives. | Pass |
 | test_integration.cpp | Cross-feature query | Unais bin Fahim and Abdullah Sethi | Console8 41 vs 43 → intersection {11,21}. Paths 41→21, 43→32→21, and each appends →11 for the other destination. Check hops, accepted edges and shared graph/list/index addresses. | Pass |
-| test_console_ui.cpp | Search | Unais bin Fahim and Faeza Aamir | Console8 search OBJECT DETECTION → 31 before 41. Keyword vehicle → 41,42. Miss automatic vehicle cleaner → vehicle suggestion, keywords/categories/retry. | Pass |
+| test_console_ui.cpp | Search | Mohammed Abdullah (matching), Unais bin Fahim (navigation) and Faeza Aamir (result order) | Console8 search OBJECT DETECTION → 31 before 41. Keyword vehicle → 41,42. Miss automatic vehicle cleaner → vehicle suggestion, keywords/categories/retry. | Pass |
 | test_console_ui.cpp | Browse and catalogue | Unais bin Fahim and Faeza Aamir | Console8 layers 2/1/2/3. Applications → Autonomous Driving (41,42) then Medical Imaging (43). Select row 3 and Back. Catalogue row 8 opens 43 and returns to row 8. | Pass |
 | test_console_ui.cpp | Top K | Unais bin Fahim and Faeza Aamir | Production K=39 → range prompt, K=2 → 103,102, select rank 2 → paper 102, Back restores both ranks. | Pass |
 | test_console_ui.cpp | Advanced lookup and diagnostics | Unais bin Fahim and Mohammed Abdullah | Console8 lookup 999 → bucket 90, 0/0. ID 41 → bucket 41, 1/1. Back restores prompt. Diagnostics → list/hash agree, 14 hit after 2, 20 misses after 3, recorded timing table displayed. | Pass |

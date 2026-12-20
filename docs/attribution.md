@@ -7,14 +7,14 @@ Our team wrote all four core components of NeuroLineage. We used Codex for synta
 ## Responsibility and authorship
 
 - **Abdul Moiz (B, CMS ID 541687) | Storage and record loading.** I own the linked list and the part of the CSV loader that appends accepted papers in input order. My list and loader tests check that appending a paper preserves earlier node addresses and that a duplicate ID leaves the first record intact.
-- **Mohammed Abdullah (C, CMS ID 543896) | Validation and lookup.** My component indexes papers by ID, validates citations and compares hash lookup times with a list scan. My hash tests cover IDs that share a bucket. My part of the loader tests checks that a citation with a missing endpoint is rejected.
+- **Mohammed Abdullah (C, CMS ID 543896) | Validation and lookup.** I own title and keyword matching. My component indexes papers by ID, validates citations and compares hash lookup times with a list scan. My hash tests cover IDs that share a bucket. My part of the loader tests checks that a citation with a missing endpoint is rejected.
 - **Abdullah Sethi (A, CMS ID 541476) | Graphs and traversals.** I own the citation graph, its queue and the breadth-first and depth-first traversals. My graph tests cover shortest citation paths and check that traversal stops when citations form a cycle.
 - **Faeza Aamir (D, CMS ID 541330) | Ranking.** My component uses merge sort to rank papers by citation count, breaking ties by earlier year and then smaller ID. My ranking tests cover both tie-breaks and check the results when K is zero or exceeds the catalogue size.
 - **Unais bin Fahim (E, CMS ID 542343) | Testing and integration.** I own the end-to-end check that loads 38 papers and 82 citations, verifies that ID lookups return the original list nodes, and checks the traversal from paper 410 and the Top 5 on that same catalogue. My edge-case suite also covers empty and single-paper datasets.
 
 ## Verification and lab sources
 
-**Component responsibilities.** Abdul Moiz owns storage and record loading. Mohammed Abdullah owns validation and indexed lookup. Abdullah Sethi owns graph traversal, Faeza Aamir owns ranking, and Unais bin Fahim owns integration tests. The [worksheet assignments](../data/expected/hand_answers.md#comparison-and-member-verification) list the calculation and review roles separately.
+**Component responsibilities.** Abdul Moiz owns storage and record loading. Mohammed Abdullah owns validation, ID lookup, title search and keyword matching. Abdullah Sethi owns graph traversal, Faeza Aamir owns ranking, and Unais bin Fahim owns integration tests. The [worksheet assignments](../data/expected/hand_answers.md#comparison-and-member-verification) list the calculation and review roles separately.
 
 ### Lab code and project adaptations
 
@@ -36,7 +36,21 @@ The team confirmed the A-E assignments. Unais bin Fahim owns the independent che
 
 ## Named test scenarios
 
-Unais bin Fahim is responsible for the 54 independent scenarios in `tools/cases/`, the runner and the subprocess launcher. The nine course test files and test plan identify the checks assigned to each owner. [Test plan](test_plan.md)
+The [test matrix](test_plan.md#owner-case-matrix) assigns 54 scenarios across nine groups in `tools/cases/`. Each scenario counts once, including cases with more than one owner.
+
+| Test group | Scenarios | Responsibility |
+| --- | ---: | --- |
+| Linked list | 6 | Abdul Moiz |
+| Loader | 6 | Abdul Moiz owns four record cases. Mohammed Abdullah owns edge validation. They share the file and buffer boundary case. |
+| Hash lookup | 6 | Mohammed Abdullah |
+| Graph and traversal | 6 | Abdullah Sethi |
+| Ranking and Top K | 6 | Faeza Aamir |
+| Edge cases | 6 | Unais bin Fahim |
+| Integration | 6 | Unais bin Fahim leads with the component owners listed for each case. |
+| Console UI | 6 | Unais bin Fahim leads with the feature owners listed for each case. |
+| Smoke tests | 6 | Unais bin Fahim |
+
+Unais bin Fahim maintains the shared runner, fixtures and subprocess launcher and coordinates the full test run.
 
 ## Additional implementation credits
 
@@ -45,7 +59,7 @@ The console walkthrough covered search recovery, topic display, comparison picke
 Other acknowledgements
 
 - Mohammed Abdullah owns hash diagnostics. Abdullah Sethi owns graph traversal and its comparison logic. Unais bin Fahim owns the independent hash and graph drivers and console transcript checks. The Toy6 reference in ascending ID order was recomputed by script.
-- Faeza Aamir owns ranking, the Top K console action and the ranking tests. Unais bin Fahim owns the independent verification drivers.
+- Faeza Aamir owns ranking, the Top K console action and ranking tests. Unais bin Fahim maintains the supplemental drivers in `tools/check_*.cpp` and `tools/check_*.py`.
 - Abdul Moiz owns record loading and shares the CSV reader with Mohammed Abdullah, who owns validation and the index interface. The shared record schema gained a default-initialized keyword field. Unais bin Fahim owns the storage driver that exercises both schemas and the production dataset.
 - [Lab topics and project owners](#lab-code-and-project-adaptations) are listed above.
 - `tools/check_dataset.py` validates the supplied CSVs. [Dataset sources](../data/SOURCES.md)
@@ -64,12 +78,12 @@ Other acknowledgements
 
 ## Console integration
 
-Unais bin Fahim owns console integration, presentation and array cleanup. Mohammed Abdullah owns lookup and diagnostics, Abdullah Sethi owns traversal, and Faeza Aamir owns Top K.
+Unais bin Fahim owns console integration, presentation and array cleanup. Mohammed Abdullah owns search, lookup and diagnostics, Abdullah Sethi owns traversal, and Faeza Aamir owns Top K.
 
 | File                                                 | Implementation                                                                                                                                                                                                                                              |
 | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/main.cpp`                                     | Loads the two CSVs, builds the graph and starts the console. The list owns the nodes borrowed by the index and graph.                                                                                                                                       |
 | `include/console.h`, `src/console.cpp`           | The console uses a manual merge sort for traversal displays, categories and tags. Top K uses the ranking component.                                                                                                                                         |
-| `include/title_search.h`, `src/title_search.cpp` | Text matching normalizes case and spacing. The console scans the ranked catalogue by match tier.                                                                                                                                                            |
+| `include/title_search.h`, `src/title_search.cpp` | Mohammed Abdullah owns text normalization and title matching. He also owns keyword matching in `src/console.cpp`.                                                                                                                                                            |
 | `include/console_ui.h`, `src/console_ui.cpp`     | Added strict whole-line numeric input, EOF propagation, layer labels, category and numbered-row loops, paper detail formatting and destination-specific Back. Row views borrow list nodes. The caller retains the same ordered view while details are open. |
 | `tests/test_console_ui.cpp`                        | Added executable tests using streams and display records. The tests exercise the production input, title-matching and navigation functions and observe the stable ID emitted by a selected row. They do not implement a hash, list, loader or sort.         |

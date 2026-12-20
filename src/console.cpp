@@ -1,5 +1,5 @@
 // Component owner: Unais bin Fahim (console integration).
-// Feature responsibilities: lookup and diagnostics, Mohammed Abdullah; traversal, Abdullah Sethi; Top K, Faeza Aamir.
+// Feature responsibilities: ID lookup, title and keyword matching and diagnostics, Mohammed Abdullah; traversal, Abdullah Sethi; Top K, Faeza Aamir.
 #include "console.h"
 #include "console_ui.h"
 #include "ranking.h"

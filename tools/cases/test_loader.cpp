@@ -1,4 +1,4 @@
-// Component owner: Unais bin Fahim (independent verification).
+// Test responsibility: Abdul Moiz (records) and Mohammed Abdullah (validation), with shared boundary checks.
 #include "fixture.h"
 
 namespace {
