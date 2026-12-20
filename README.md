@@ -80,3 +80,10 @@ Week 1 runs from Tuesday, 8 September through Monday, 14 September 2026. Each pr
 
 Week 9 (3 November to 9 November 2026) is the break. Weeks 17–18 have no main-project deliverable. The project plan sets code freeze three days ahead of the deadline.
 
+## Submission status
+
+The [named-case matrix](docs/test_plan.md) gives six scenarios for each of nine course test files, fixture inputs, independent results and the responsible member. Run `python -B tools/verify.py --suite cases` for those 54 cases alone. The independent suite passed 54 cases and 457 assertions on Windows and Linux. Member-authored course evidence is tracked separately.
+
+The independent integration test passed 50 assertions on one real-data load. It checked all 38 shared addresses, seven reachable references from 410 and the Top 5. Linux GCC 14.3 ASan/UBSan and leak detection ran the CLI and implemented tests without a sanitizer finding. The six former stubs now contain executable tests. The [worked CSV verification](data/expected/hand_answers.md#production-verification) matches the executable results. The automated cross-check ran on 8 December 2026 (Week 14). The worksheet records the manual review status. Individual lab sources and checkpoint history remain to be documented.
+
+The team confirmed five registered members. Abdullah Sethi (A) owns graph and data, Abdul Moiz (B) storage, Mohammed Abdullah (C) validation and lookup, Faeza Aamir (D) ranking, and Owais bin Fahim (E) testing and integration. B and C share the assessed loader file. E owns both edge cases and integration. [Registered file owners and rerun commands](docs/test_plan.md#six-pending-assessed-files) [Design report](docs/report.md) · [Final checklist](docs/verification.md)

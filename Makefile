@@ -41,7 +41,7 @@ check: tests
 fresh: clean
 	$(MAKE) check
 
-# Pending final clean-build check: clean test rebuild and a TODO scan in src, include, tests and timing.
+# Local release check: clean test rebuild and a TODO scan in src, include, tests and timing.
 final: fresh
 	@if grep -rn "TODO" src include tests timing; then echo "FAIL: TODO markers remain"; exit 1; else echo "OK: no TODO markers"; fi
 
