@@ -118,3 +118,124 @@ Production means `data/records.csv` and `data/edges.csv`. Console8 means `data/f
 ### Reproduce
 
 Run from the live project root. Each command below exited 0 on 7 December 2026 (Week 13). The first two use separate fresh Windows GCC builds with C++17, warnings enabled and warnings treated as errors.
+
+```powershell
+python -B tools/verify.py --suite assessed
+python -B tools/verify.py --suite verification
+docker run --rm --network none --mount 'type=bind,src=D:\Neuro_Lineage\neurolineage,dst=/work,readonly' -w /work gcc:14-bookworm python3 -B tools/verify.py --sanitize
+docker run --rm --network none --mount 'type=bind,src=D:\Neuro_Lineage\neurolineage,dst=/work,readonly' -e ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 -e UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 gcc:14-bookworm sh -c 'cp -r /work /tmp/project && cd /tmp/project && make -B -j2 test_list test_loader test_ranking && ./test_list && ./test_loader && ./test_ranking'
+```
+
+The assessed command ran the nine course files. The independent command ran the 54 named cases and the supplemental checks listed above. The combined Linux sanitizer run repeated both groups with leak detection and reported zero findings. Paths included list growth and destruction, the partial load after index refusal, malformed CSV recovery, both schemas, repeated Top K, UI navigation and fatal CLI exit after a missing edges file. The three targeted Makefile executables each exited 0 (list 3 cases / 33 assertions, loader 6 / 38, ranking 6 / 40). The loader printed the expected duplicate-ID diagnostic for line 4 of `bad_dup.csv`.
+
+On supported Linux, `make named-cases` runs only the 54 independent cases. The normal `make tests` includes these cases and retains the separate zero-check gate for the course files. For all independent cases plus the earlier drivers use `python3 -B tools/verify.py --suite verification --sanitize`. The dataset commands within that runner are `python3 -B tools/check_dataset.py data/records.csv data/edges.csv` and `python3 -B -m unittest discover -s tests -p test_dataset_checker.py -v`.
+
+Historical Week 13 Make run on 6 December 2026 in a disposable project copy:
+
+```powershell
+docker run --rm --network none --mount 'type=bind,src=D:\Neuro_Lineage\neurolineage,dst=/work,readonly' -e ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 -e UBSAN_OPTIONS=halt_on_error=1 gcc:14-bookworm sh -c 'cp -r /work /tmp/project && cd /tmp/project && make -j2 tests'
+```
+
+On the earlier revision, Make compiled all nine course targets. Its independent prerequisite passed all 54 cases. Course smoke passed 2 assertions and list passed 28, then Make stopped at hash with `passed 0, failed 0` and `[Makefile:28: tests] Error 1`. The combined portable run above executed the remaining course targets individually. Two isolated harness probes also returned exit 1 as intended: one registered zero cases, the other reported a named mismatch with expected 3 and observed 2.
+
+## Historical verification, 6 December 2026 (Week 13)
+
+The [final evidence and checklist](verification.md) maps the four components, five edge cases and real-data integration test to actual runs and member evidence. It records the earlier run. Use the results at the top of this plan for the current checkout. The [report](report.md) records the measured timings and Linux sanitizer outcome.
+
+## Checkpoint history and integration contracts
+
+The production build integrates storage, loading, ranking, the hash, the graph and its queue. The independent drivers in `tools/` check how the components work together. The course tests for each component are listed above.
+
+For Abdul Moiz's storage tests, exercise these public methods and invariants:
+
+- `RecordList::RecordList()`, `ListNode* RecordList::first() const` and `int RecordList::size() const` on an empty list should give a null head and zero count.
+- `ListNode* RecordList::insertTail(const Record& r)` appends without traversing, returns the stored node and preserves earlier addresses. After 1,000 insertions expect the first node at the head, the last returned node at position 1,000 with null next, and size 1,000.
+- `ListNode* RecordList::findById(int id) const` returns the identical stored pointer on a hit and null on a miss. Use non-contiguous IDs and look for head, interior, tail and missing IDs.
+- `RecordList::~RecordList()` deletes each owned node once. Exercise empty and populated scope exit under a supported memory checker.
+
+For the loader tests shared by Abdul Moiz and Mohammed Abdullah, use the exact declarations in include/loader.h. `loadRecords` keeps the first valid ID, assigns dense indices in acceptance order and starts in-degree at zero. Four-column rows have empty tags. Five-column tags retain their original case and delimiters. `countDataLines` supplies edge capacity. `loadEdges` writes accepted citing/cited ID pairs in input order and increments only the target. Exercise missing files, invalid headers, quoted commas, BOM/CRLF, extra/missing fields, bad numbers, repeated IDs/edges, unknown endpoints, self-loops, and undersized buffers. On the production pair expect 38 records, 82 edges, zero rejections and in-degree sum 82.
+
+`data/fixtures/console8/` contains the fictional walkthrough dataset. Expected Top K IDs are 21, 31, 11, 12, 32, 41, 42, 43; 41 and 43 share references 21 and 11. The topic headings from the walkthrough require a separately agreed mapping because the CSV has no topic field. Independently check the expected answers before relying on them.
+
+The walkthrough specifies ascending paper-ID neighbours. Historical and current toy6 orders are distinguished in data/expected/hand_answers.md.
+
+Every member writes the unit tests for their own code. Tests use the CHECK macro in include/check.h.
+Run the full suite under the sanitizer build (make fresh) at every checkpoint.
+
+## Historical unit-test checkpoint and planned cases
+
+Track B verification on 6 December 2026 (Week 13) used the commands under the storage and Track B sections of the README. The list passed 28 checks, storage passed 56, the ranking interface passed 17, and the loaded-catalogue plus console driver passed 47. The Python production checker and its four regression tests passed. The existing UI suite passed 57 checks. Running from the project directory, the additional commands were:
+
+```powershell
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude tests/test_console_ui.cpp src/console_ui.cpp src/title_search.cpp -o checkpoint_ui.exe
+.\checkpoint_ui.exe
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude -O2 src/main.cpp src/console.cpp src/console_ui.cpp src/title_search.cpp src/linked_list.cpp src/hash_table.cpp src/int_queue.cpp src/graph.cpp src/ranking.cpp src/loader.cpp src/loader_csv.cpp -o checkpoint_app.exe
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude -g '-fsanitize=address,undefined' tools/check_ranking.cpp src/ranking.cpp src/linked_list.cpp -o checkpoint_rank_san.exe
+```
+
+The application link failed on the missing HashTable constructor and destructor. The sanitizer link failed on missing libasan and libubsan. The ranking driver built with debug symbols ran the production console loop using the scan lookup in the verifier. Two earlier integration build attempts without debug symbols left no runnable executable.
+
+| Id | Group | Test | Expected |
+|---|---|---|---|
+| T1.1 | List | insert 6 toy records, traverse | order 1..6 as inserted, size 6 |
+| T1.2 | List | findById(3) | title of id 3 |
+| T1.3 | List | findById(99) | null |
+| T1.4 | List | insert 1,000 records | size 1000, head and tail hold the first and last records |
+| T2.1 | Hash | insert and find all 6 ids | every find returns the matching list node pointer |
+| T2.2 | Hash | insert an existing id | returns false, count unchanged |
+| T2.3 | Hash | table size 1, insert 2 ids | both in bucket 0, bucketLength 2, both found |
+| T2.4 | Hash | find a missing id | null |
+| T3.1 | Graph | BFS ancestry from 6 | 6, 5, 3, 4, 1, 2 with depth 3 |
+| T3.2 | Graph | BFS descendants from 1 | 1, 2, 3, 4, 5, 6 |
+| T3.3 | Graph | cycle file, BFS and DFS from 1 | terminates, 1, 2, 3 |
+| T3.4 | Graph | BFS from the isolated paper | visits only itself |
+| T4.1 | Ranking | rank the toy fixture | 1, 3, 2, 4, 5, 6 |
+| T4.2 | Ranking | two papers with equal in-degree | earlier year first, then smaller id |
+| T4.3 | Ranking | topK with K larger than n | returns n results |
+| T4.4 | Ranking | sort an empty array | no crash, zero results |
+| L1-L4 | Loader (separate group) | bad_dup, bad_edge, duplicate edge, self-loop | each rejected and reported; the other lines load |
+
+## The five required edge cases
+1. Empty dataset: loads, menu works, queries report that no data exists.
+2. Single record: ranking and BFS return that one record.
+3. Duplicate-id insert attempt: rejected and reported.
+4. Lookup of an id that does not exist: not found, no crash.
+5. Forced hash collision: table size 1 or 2, collision shown handled correctly with bucketLength.
+
+## Integration test (at least one)
+1. Load the real dataset.
+2. For every node in the list, hash.find(id) returns the same node pointer.
+3. BFS from a chosen paper matches the hand-computed reachable set in data/expected/hand_answers.md.
+4. The top-5 ranking matches the hand-computed answer on the same dataset.
+
+## Definition of done for a test file
+It contains real CHECKs, it has no TODO left, and "passed N" is greater than 0 in the make tests output.
+
+## Historical hash and graph verification
+
+Run from the project directory in PowerShell. The verification drivers and scripts exercise the production code separately from assessed member tests. The final command probes sanitizer support.
+
+```powershell
+g++ -std=c++17 -Wall -Wextra -Wpedantic -g -Iinclude src/main.cpp src/console.cpp src/console_ui.cpp src/title_search.cpp src/linked_list.cpp src/hash_table.cpp src/int_queue.cpp src/graph.cpp src/ranking.cpp src/loader.cpp src/loader_csv.cpp -o nl_check.exe
+g++ -std=c++17 -Wall -Wextra -Wpedantic -g -Iinclude tools/check_hash.cpp src/linked_list.cpp src/hash_table.cpp src/loader.cpp src/loader_csv.cpp -o verify_hash.exe
+g++ -std=c++17 -Wall -Wextra -Wpedantic -g -Iinclude tools/check_graph.cpp src/graph.cpp src/int_queue.cpp src/linked_list.cpp -o verify_graph.exe
+g++ -std=c++17 -Wall -Wextra -Wpedantic -g -Iinclude tools/check_ranked_catalogue.cpp src/console.cpp src/console_ui.cpp src/title_search.cpp src/linked_list.cpp src/hash_table.cpp src/ranking.cpp src/loader.cpp src/loader_csv.cpp src/graph.cpp src/int_queue.cpp -o verify_ranked.exe
+g++ -std=c++17 -Wall -Wextra -Wpedantic -g -Iinclude tests/test_list.cpp src/linked_list.cpp -o verify_list.exe
+g++ -std=c++17 -Wall -Wextra -Wpedantic -g -Iinclude tools/check_storage.cpp src/linked_list.cpp src/loader.cpp src/loader_csv.cpp -o verify_storage.exe
+g++ -std=c++17 -Wall -Wextra -Wpedantic -g -Iinclude tools/check_ranking.cpp src/ranking.cpp src/linked_list.cpp -o verify_ranking.exe
+g++ -std=c++17 -Wall -Wextra -Wpedantic -g -Iinclude tests/test_console_ui.cpp src/console_ui.cpp src/title_search.cpp -o verify_ui.exe
+.\verify_hash.exe
+.\verify_graph.exe
+.\verify_ranked.exe
+.\verify_list.exe
+.\verify_storage.exe verify_storage_scratch
+.\verify_ranking.exe
+.\verify_ui.exe
+python -B tools/check_hash_console.py .\nl_check.exe
+python -B tools/check_graph_console.py .\nl_check.exe
+python -B tools/check_dataset.py data/records.csv data/edges.csv
+python -B -m unittest discover -s tests -p test_dataset_checker.py -v
+g++ -std=c++17 -Wall -Wextra -Wpedantic -g -Iinclude '-fsanitize=address,undefined' tools/check_hash.cpp src/linked_list.cpp src/hash_table.cpp src/loader.cpp src/loader_csv.cpp -o verify_hash_san.exe
+```
+
+The normal application accepted 38 papers and 82 edges with zero rejections. Hash verification passed 57 checks, including pointer identity for every record and sum of in-degrees 82. Graph and queue verification passed 48 checks. Both normal-executable transcript scripts passed. List, storage, ranking, loaded catalogue and console helpers passed 28, 56, 17, 47 and 57 checks respectively. The production dataset checker and four Python regressions passed. The banned-container scan found no matches in src/ and include/. The MinGW sanitizer link failed on missing libasan and libubsan. Sanitizer and leak coverage and the optimized timing experiment are pending.
