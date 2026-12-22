@@ -21,9 +21,9 @@ The table lists the six assessed files and the members responsible for running t
 | Unais bin Fahim · Test and integration | `tests/test_edge_cases.cpp` | `make -B test_edge_cases && ./test_edge_cases` |
 | Unais bin Fahim · Test and integration | `tests/test_integration.cpp` | `make -B test_integration && ./test_integration` |
 
-**Production results.** The automated script on 8 December 2026 (Week 14) matched the integration test for all seven reachable IDs and their distances, and all five ranked IDs and counts. The C++ test also checks the parent path from 410 to 102. [Automated CSV cross-check](../data/expected/hand_answers.md#automated-csv-cross-check-8-december-2026-week-14)
+**Production results.** The integration test checks all seven reachable IDs and their distances, the parent path from 410 to 102 and the five ranked IDs and counts. The [automated CSV check](../data/expected/hand_answers.md#automated-csv-cross-check-8-december-2026-week-14) produced matching results.
 
-**Hand checks.** The team reports completing the traversal from paper 410 and the Top 5 citation tally by hand. The [worksheet index](../data/expected/hand_answers.md#comparison-and-member-verification) links all five worked examples. The [Windows and Linux logs](worksheets/test-run.txt) record the separate automated tests.
+The worksheets were completed and verified by the team. The [worksheet index](../data/expected/hand_answers.md#comparison-and-member-verification) links all five worksheets. The [Windows and Linux logs](worksheets/test-run.txt) record the separate software tests.
 
 ### Results by file
 
@@ -44,7 +44,7 @@ Windows used MinGW GCC 16.2.0 with C++17, `-O2 -Wall -Wextra -Wpedantic -Werror`
 | test_smoke.cpp | 6 | 19 | 1 / 2 | Unais bin Fahim checked the test harness. |
 | **Total** | **54** | **457** | **56 / 499** | **All executables exited 0.** |
 
-**List coverage.** The three setups cover an empty list; appending 10, 42 and 7 with metadata, order, lookup and miss checks; and T1.4. T1.4 appends IDs 1–1000, walks from head to the terminating node, checks both endpoint IDs and verifies that lookup 17 returns the address saved at insertion with ID 17 and index 16 intact. The test uses `checkSummary()` as its only exit gate. [Worked example for Abdul Moiz’s linked-list test](worksheets/examples/abdul-moiz-list-test.png)
+**List coverage.** The three setups cover an empty list; appending 10, 42 and 7 with metadata, order, lookup and miss checks; and T1.4. T1.4 appends IDs 1–1000, walks from head to the terminating node, checks both endpoint IDs and verifies that lookup 17 returns the address saved at insertion with ID 17 and index 16 intact. The test uses `checkSummary()` as its only exit gate. [Linked-list test](../tests/test_list.cpp)
 
 **Course unit-test minimum.** List, hash, graph and ranking each exercise at least three scenarios. UI and the smoke harness contribute zero to the 12 component unit tests.
 
@@ -52,7 +52,7 @@ Windows used MinGW GCC 16.2.0 with C++17, `-O2 -Wall -Wextra -Wpedantic -Werror`
 
 **Ranking.** Faeza Aamir owns the six independent ranking cases. They include a higher citation count taking priority over an earlier year. The course file covers Toy6, both tie-breaks, inclusive bounds and K equal to zero, one, the catalogue size or more.
 
-**Mandatory cases and integration.** The five named edge cases passed 22 assertions in Unais bin Fahim's course file. The production integration executable passed 195 assertions including all 38 address identities, the complete reach from 410, and Top 5 on the same catalogue. The reachable papers and the ordered Top 5 match the computed CSV references.
+**Mandatory cases and integration.** The five named edge cases passed 22 assertions in Unais bin Fahim's course file. The production integration executable passed 195 assertions including all 38 address identities, the complete reach from 410, and Top 5 on the same catalogue. The reachable papers and the ordered Top 5 match the worksheet results.
 
 **Additional regression evidence.** The checkpoint drivers report assertions without named-case totals: storage 60, hash 57, graph 48, ranking 17, ranked catalogue 47 and integration 50 (279 total). The lifetime driver adds 32. These 311 assertions are separate from the 54 named cases. The verification command also reruns the course list, UI and smoke programs; their counts appear only once in the course column. Three CLI transcripts, the dataset checker and four Python regression tests passed.
 

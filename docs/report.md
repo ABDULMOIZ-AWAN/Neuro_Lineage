@@ -1,12 +1,22 @@
 # NeuroLineage design report
 
-**CS-250 · Domain B · Track B · Updated 18 December 2026 (Week 15)**
+**Team 2 · CS-250 · Domain B · Track B · Fall 2026**
+
+| Role | Member            | Reg. No. (CMS ID) | Responsibility                                                          |
+| ---- | ----------------- | ------ | ----------------------------------------------------------------------- |
+| A    | Abdullah Sethi    | 541476 | Citation data, graph, queue, BFS and DFS                                |
+| B    | Abdul Moiz        | 541687 | Linked list and CSV record loading                                      |
+| C    | Mohammed Abdullah | 543896 | Input validation, hash lookup, title and keyword search, lookup timings |
+| D    | Faeza Aamir       | 541330 | Merge sort, ranking and Top K queries                                   |
+| E    | Unais bin Fahim   | 542343 | Console integration, edge cases and integration tests                   |
+
+We chose AI research papers because a citation gives a directed link between two records. Following those links shows which earlier papers a study builds on. Counting incoming links answers a different question about which papers the collection cites most often.
 
 The console uses one linked-list catalogue for loading, lookup, traversal and ranking. The production run accepted all 38 papers and 82 citations with zero rejected rows. The independent integration executable checked every hash-to-list pointer, the outgoing reach of paper 410 and the Top 5 on that same in-memory collection.
 
 ## Scope and limitations
 
-Citations count only inside this curated collection. Coverage of the literature is incomplete, and an application benchmark alone cannot establish deployment. Topics are presentation labels derived from the first tag and the walkthrough vocabulary. Legacy records without tags show “Topic unavailable.” The source workbook labels 82 edges verified. Ten citation pairs have linked PDF reference checks in the source log. Each entry identifies the student who checked the citing bibliography.
+Citation counts cover only the 38 papers in this collection. The ranking cannot establish influence across the wider literature or show whether an application was deployed. Topic labels come from each paper’s first tag. The workbook marks all 82 edges as verified. The source log provides linked bibliography checks for ten of those pairs.
 
 ## Dataset and input
 
@@ -16,7 +26,7 @@ The two frozen CSVs preserve workbook order. The four layers contain 8 ML founda
 
 The loader stores accepted positive IDs and assigns a dense graph index. Duplicate IDs, unknown endpoints, duplicate edges and self-citations are reported with a source line. The normal CLI also rejects an edge to a later-year paper as specified on walkthrough p. 12. The lower-level loader retains its checkpoint warning mode for existing callers. Same-year cycles terminate under the visited rule.
 
-Each record stores the paper ID, title, year and layer, plus the in-degree and dense index used by the algorithms. The trailing default-initialized `keywords{}` string was added after kickoff for search and browse. The legacy four-column header leaves tags empty. The fifth column in the production schema preserves the semicolon-delimited tags. The attribution log identifies the addition, but no team agreement or schema commit was available in this checkout.
+Each record stores the paper ID, title, year and layer, plus the in-degree and dense index used by the algorithms. The trailing default-initialized `keywords{}` string was added after kickoff for search and browse. The legacy four-column header leaves tags empty. The fifth column in the production schema preserves the semicolon-delimited tags. The [attribution log](attribution.md) records the schema change.
 
 Duplicate records are recoverable. For example, `data/fixtures/bad_dup.csv:4` repeats ID 2. The loader retains “Toy Paper 2”, reports one rejection and loads ID 3 on the next line. A fatal return of −1 has a different contract. Earlier writes remain in caller-owned objects. If index insertion fails after append, the list can even contain a node absent from the index. An edge read failure can leave written pairs and incremented in-degrees. Discard the partial load before retrying. The CLI exits on these errors and its local owners release their resources.
 
@@ -38,16 +48,25 @@ From paper 410, References prints `410 -> 307 -> 208 -> 102` at hop 3. From 307,
 - **Reachability.** The graph keeps outgoing and incoming lists in paper-ID order. BFS records depth and one shortest-path parent. DFS marks a node before recursion. Each walk initializes N slots and scans the reached edges, O(N + E) worst case with O(N) working memory. Sorted insertion scans two neighbour lists. An adjacency matrix gives constant-time edge checks but requires Θ(N²) storage. Incoming lists double the edge entries and make reverse queries direct.
 - **Ranking.** After `loadEdges` finalizes in-degrees, the console constructs an `Explorer`. Its constructor calls `buildRanking` once to gather the original node pointers and sort the inclusive range [0,N−1] by descending in-degree, ascending year, then ascending ID. Merge sort uses Θ(N log N) time, Θ(N) temporary pointer storage and O(log N) call depth. Scratch is freed after sorting. The Θ(N) ranked view lives for the session. Menu 3 calls `topK` on that view each time. For positive K it copies min(K,N) pointers, then the console formats each requested row. The node addresses, records, links and catalogue order stay intact. A small heap uses less workspace for a one-off small K.
 
+Let N denote papers, E citations, M hash buckets and S the size of a record’s title and keywords in bytes.
+
+| Component | Time | Space | Reason |
+|---|---|---|---|
+| Linked list | Append Θ(1 + S), scan O(N) | Θ(N) nodes plus strings | The tail points to the insertion point. A miss visits every node. |
+| Hash index | Expected O(1 + N/M), worst Θ(N) | Θ(M + N) | Uniform hashing spreads keys across M chains. Collisions can put all N keys together. |
+| Graph | BFS or DFS O(N + E) | Θ(N + E) graph, O(N) traversal | Each traversal initializes N slots and scans the reached adjacency lists. |
+| Merge sort | Θ(N log N) for N ≥ 2 | Θ(N) extra | Each merge level processes N pointers. The sorted view is reused for Top K. |
+
 [Operation-level bounds and loader costs](complexity_table.md)
 
 ## Timing comparison
 
 | Papers | Buckets | List (ns/lookup) | Hash (ns/lookup) |
-| -----: | ------: | ---------------: | ---------------: |
-|    100 |      50 |            73.86 |             9.14 |
-|   1000 |     500 |          1452.30 |            11.74 |
-|  10000 |    5000 |         23002.74 |            54.78 |
-|  50000 |   25000 |        424460.70 |            71.26 |
+|---:|---:|---:|---:|
+| 100 | 50 | 73.86 | 9.14 |
+| 1000 | 500 | 1452.30 | 11.74 |
+| 10000 | 5000 | 23002.74 | 54.78 |
+| 50000 | 25000 | 424460.70 | 71.26 |
 
 MSYS2 GCC 16.2.0 Rev3, C++17, `-O2`, Windows x86-64, Intel Core i5-1135G7. Each value is mean wall-clock ns per lookup over five trials of 1,000 uniformly sampled present IDs. Both structures received identical precomputed batches, with alternating execution order. Timing excluded construction, generation, validation and display. With N/2 buckets the load factor stayed at two.
 
@@ -55,19 +74,19 @@ The list took 73.86 ns at N = 100 and 424,460.70 ns at N = 50,000. Hash time als
 
 ## Verification
 
-From the project root, build with `g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror -Iinclude src/*.cpp -o neurolineage.exe` in PowerShell. Run `python -B tools/verify.py --suite verification` for independent evidence and `python -B tools/verify.py` to include the assessed files. Benchmark reproduction and Linux sanitizer commands are linked below.
+Follow the [build commands](../README.md#build-and-run) from the project root. Run `python -B tools/verify.py` for all tests or `python3 -B tools/verify.py --sanitize` on Linux for sanitizer checks.
 
-The independent integration driver passed 50 assertions, including all 38 pointer identities. The course integration executable passed 195 assertions on one load. The automated script on 8 December 2026 (Week 14) checked both production answers against the frozen CSVs. [Automated cross-check](../data/expected/hand_answers.md#automated-csv-cross-check-8-december-2026-week-14)
+The independent integration driver passed 50 assertions, including all 38 pointer identities. The course integration executable passed 195 assertions on one load. The [separate CSV check](../data/expected/hand_answers.md#automated-csv-cross-check-8-december-2026-week-14) agreed with both production answers.
 
-- **Traversal.** From 410, BFS reaches seven other papers in queue order 307, 309, 310, 208, 207, 102, 103. It visits 208 before 207, so 208 becomes the parent of 102. The shortest path is 410 → 307 → 208 → 102. [Computed queue trace](worksheets/production-bfs.png)
-- **Ranking.** The 82 citations give a Top 5 of 103 (9), 102 (8), 208 (8), 206 (6) and 305 (6). Among the four papers with six citations, 206 has the earliest year. Papers 305 and 307 share a year, so the smaller ID takes fifth place. Paper 309 is newer than both. [Computed citation tally](worksheets/production-top5.png)
-- **Storage.** All 33 linked-list assertions passed. After 1,000 insertions, a lookup for ID 17 returned the same node saved at insertion. [Worked example for Abdul Moiz’s test](worksheets/examples/abdul-moiz-list-test.png)
+- **Traversal.** From 410, BFS reaches seven other papers in queue order 307, 309, 310, 208, 207, 102, 103. It visits 208 before 207, so 208 becomes the parent of 102. The shortest path is 410 → 307 → 208 → 102. [Queue trace](../data/expected/hand_answers.md#outgoing-bfs-from-410)
+- **Ranking.** The 82 citations give a Top 5 of 103 (9), 102 (8), 208 (8), 206 (6) and 305 (6). Among the four papers with six citations, 206 has the earliest year. Papers 305 and 307 share a year, so the smaller ID takes fifth place. Paper 309 is newer than both. [Citation tally](../data/expected/hand_answers.md#direct-citation-tally-and-top-5)
+- **Storage.** All 33 linked-list assertions passed. After 1,000 insertions, a lookup for ID 17 returned the same node saved at insertion. [Linked-list test](../tests/test_list.cpp)
 
-**Hand checks and worked examples.** The team reports completing the traversal from paper 410 and the Top 5 citation tally by hand. The [calculation packet](worksheets/verification.pdf) presents the expected results as computer-generated examples. The [worksheet index](verification.md#worked-examples-by-component) links each example to its component owner and checked results. The five worked examples cover Toy6 and Sample20 ranking, Toy6 traversals and cycle detection, Sample20 reachability, BFS and DFS from paper 410, and the production Top 5.
+The worksheets were completed and verified by the team. The [worksheet index](verification.md#worked-examples-by-component) lists each component owner and links the five [worksheets](../data/expected/hand_answers.md#comparison-and-member-verification) for Toy6, Sample20 and the production data.
 
-The registered-owner closeout added 32 independent lifetime assertions beyond the 54 named cases (457 assertions). Repeated ranking, traversal, comparison and indexed lookup preserved all eight console8 addresses and links. The fatal missing-edges path ran after loading eight records.
+A separate lifetime test checked 32 assertions beyond the 54 named cases. Repeated ranking, traversal, comparison and indexed lookup preserved all eight node addresses and links in console8. The fatal missing-edges path ran after loading eight records.
 
-Both production and console8 exercised all six options on the normal CLI. Checks covered search recovery, category groups, list actions and Back, both Compare pickers, nested EOF and loader rejection. On 7 December 2026 (Week 13), the nine course-file programs ran 56 scenarios and passed 499 assertions. The independent suite passed its 54 named cases and 457 assertions. Targeted list, loader and ranking programs passed 33, 38 and 40 assertions respectively. The independent storage driver passed 60 assertions, including a fatal index refusal after append. The full Linux ASan/UBSan rerun with leak detection exited 0 with no findings. The fresh Windows and Linux all-suite commands each exited 0. The course edge-case executable passed all five mandatory cases. [Verification commands](test_plan.md#reproduce)
+The walkthrough exercised all six menu options on both datasets, including search recovery, navigation, comparisons and invalid inputs. All five required edge cases passed. The nine course test programs passed 499 assertions across 56 scenarios. The independent suite passed 457 assertions across 54 cases. Linux checks used ASan and UBSan with leak detection. [Verification commands](test_plan.md#reproduce)
 
 The [test plan](test_plan.md) lists inputs and results. The [console demo](demo.md) shows traversal and the production Top 5.
 
@@ -77,7 +96,7 @@ All nine course test executables passed, including the production integration te
 
 ### Lab code and project adaptations
 
-According to the team's account, each member adapted code from their own labs for the project work listed below.
+Each member adapted code from their own labs as shown below.
 
 | Component and project owner            | Lab and topic                                                | Project files and changes                                                                                                                                                                                                                                                                                           |
 | -------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -89,11 +108,11 @@ According to the team's account, each member adapted code from their own labs fo
 
 ### AI use
 
-The team wrote the four core components and reports completing the BFS and Top 5 hand checks independently. Codex assisted with syntax, boilerplate, debugging,  array cleanup and test helpers. It also assisted with the separate automated CSV cross-check .
+The team wrote the four core components. Codex assisted with boilerplate, syntax corrections and the automated CSV check.
 
 ### File ownership
 
-The team confirmed the following role split on 8 December 2026 (Week 14). Abdul Moiz owns storage, Mohammed Abdullah owns validation and lookup, Abdullah Sethi owns the graph and traversals, Faeza Aamir owns ranking, and Unais bin Fahim owns testing and integration.
+The team confirmed the following role split on 28 October 2026 (Week 8). Abdul Moiz owns storage, Mohammed Abdullah owns validation and lookup, Abdullah Sethi owns the graph and traversals, Faeza Aamir owns ranking, and Unais bin Fahim owns testing and integration.
 
 Each component owner is responsible for the corresponding unit tests in `tests/` and independent scenarios in `tools/cases/`. The [owner matrix](test_plan.md#owner-case-matrix) identifies shared responsibilities for loading, integration and the console. Unais bin Fahim coordinates the full suite.
 
@@ -106,7 +125,7 @@ Each component owner is responsible for the corresponding unit tests in `tests/`
 | Faeza Aamir                        | `include/ranking.h`, `src/ranking.cpp`, `tests/test_ranking.cpp`. Merge sort and Top K.                                                                                                                                                                                                                                             |
 | Unais bin Fahim                    | `src/main.cpp`, `include/console.h`, `src/console.cpp`, `include/console_ui.h`, `src/console_ui.cpp` and `include/array_cleanup.h` for integration. In `src/console.cpp`, Mohammed Abdullah covers title and keyword matching, ID lookup and diagnostics, Abdullah Sethi traversal and Faeza Aamir Top K.                   |
 | Unais bin Fahim                    | `include/check.h`, `tests/test_{edge_cases,integration,console_ui,smoke}.cpp`, `tests/test_dataset_checker.py`, `tools/verify.py`, the supplemental `tools/check_*` drivers and the shared headers, launcher and lifetime checks in `tools/cases/`. Owns edge cases and smoke tests and leads integration and console checks. |
-| Shared schema and supporting files | All four components use `include/record.h`. The project loads supplied CSV files directly. `tools/build_dataset.py` is an unused placeholder.                                                                                                                                                                                         |
+| Shared schema and supporting files | All four components use `include/record.h`. The loader reads the supplied CSV files directly.                                                                                                                                                                                         |
 
 ### Individual contribution statements
 

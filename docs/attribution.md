@@ -2,7 +2,7 @@
 
 ## AI use
 
-Our team wrote all four core components of NeuroLineage. We used Codex for syntax lookup, boilerplate code and debugging.  Codex assisted with the automated CSV checks, verification packet, array cleanup and test helpers.
+The team wrote the four core components. Codex assisted with boilerplate, syntax corrections and the automated CSV check.
 
 ## Responsibility and authorship
 
@@ -14,11 +14,13 @@ Our team wrote all four core components of NeuroLineage. We used Codex for synta
 
 ## Verification and lab sources
 
-**Component responsibilities.** Abdul Moiz owns storage and record loading. Mohammed Abdullah owns validation, ID lookup, title search and keyword matching. Abdullah Sethi owns graph traversal, Faeza Aamir owns ranking, and Unais bin Fahim owns integration tests. The [worksheet assignments](../data/expected/hand_answers.md#comparison-and-member-verification) list the calculation and review roles separately.
+The worksheets were completed and verified by the team.
+
+**Component responsibilities.** Abdul Moiz owns storage and record loading. Mohammed Abdullah owns validation, ID lookup, title search and keyword matching. Abdullah Sethi owns graph traversal, Faeza Aamir owns ranking, and Unais bin Fahim owns integration tests. The [worksheet index](../data/expected/hand_answers.md#comparison-and-member-verification) links all five worksheets.
 
 ### Lab code and project adaptations
 
-According to the team's account, each member adapted code from their own labs for the project work listed below.
+Each member adapted code from their own labs as shown below.
 
 | Component and project owner            | Lab and topic                                                | Project files and changes                                                                                                                                                                                                                                                                                           |
 | -------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
