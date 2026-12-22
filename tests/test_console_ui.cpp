@@ -54,8 +54,8 @@ void rowChecks(const std::string& heading, const std::string& back) {
     }));
     CHECK(selections == 1);
     const std::string transcript = out.str();
-    const std::string screen = heading + "\n1. First result (1999) | ID 73 | AI Applications | Direct citations: 3\n"
-        + "2. Second result (2011) | ID 510 | AI Applications | Direct citations: 1\n0. Back to " + back;
+    const std::string screen = heading + "\n1. First result (1999)\n    | ID 73 | AI Applications | Direct citations: 3\n"
+        + "2. Second result (2011)\n    | ID 510 | AI Applications | Direct citations: 1\n\n0. Back to " + back;
     const auto firstView = transcript.find(screen);
     const auto details = transcript.find("Second result (2011) | Paper ID 510");
     const auto restored = transcript.rfind(screen);

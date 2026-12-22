@@ -71,7 +71,7 @@ bool showDetails(std::istream& in, std::ostream& out, const Record& paper,
         if (!paper.keywords.empty()) out << "\nTags: " << paper.keywords;
         out << "\nDirect references: " << directReferences
             << "\nDirect citations received in this collection: " << paper.inDegree << '\n';
-        if (action) out << "1. Explore references\n2. Explore citing papers\n3. Compare shared references\n";
+        if (action) out << "\n1. Explore references\n2. Explore citing papers\n3. Compare shared references\n";
         out << "0. Back to " << origin << '\n';
         auto choice = readNumber(in, out, "> ", action ? 3 : 0);
         if (choice < 0) return false;
@@ -107,13 +107,14 @@ bool showRows(std::istream& in, std::ostream& out, const std::string& heading,
             if (grouped && i == groupEnd) {
                 const auto topic = primaryTopic(rows[i]->rec);
                 while (groupEnd < count && primaryTopic(rows[groupEnd]->rec) == topic) ++groupEnd;
-                out << topic << " (" << groupEnd - i << ")\n";
+                out << '\n' << topic << " (" << groupEnd - i << ")\n";
             }
             const Record& rec = rows[i]->rec;
-            out << i + 1 << ". " << rec.title << " (" << rec.year << ") | ID " << rec.id
+            out << i + 1 << ". " << rec.title << " (" << rec.year << ")\n    | ID " << rec.id
                 << " | " << layerName(rec.layer) << " | Direct citations: " << rec.inDegree << '\n';
         }
         const bool hasActions = count > 0 && runAction;
+        out << '\n';
         if (hasActions) {
             out << "Enter a paper number for details, or choose an action:\n"
                 << "R. View references\nC. View citing papers (direct citations first)\n"

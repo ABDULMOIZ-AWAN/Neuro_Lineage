@@ -150,10 +150,10 @@ bool Explorer::trace(const Record& paper, bool incoming, const std::string& back
         const auto& rec = graph->nodeAt(v)->rec;
         if (walk.depth[v] != farthest) {
             farthest = walk.depth[v];
-            out << "Hop " << farthest << (farthest == 1 ? " (direct)" : " (indirect)") << '\n';
+            out << "\nHop " << farthest << (farthest == 1 ? " (direct)" : " (indirect)") << '\n';
         }
         out << "ID " << rec.id << " | " << rec.title << " (" << rec.year << ", "
-            << console::layerName(rec.layer) << ") | ";
+            << console::layerName(rec.layer) << ")\n    Path: ";
         printPath(out, *graph, walk, v, incoming);
         out << '\n';
         ++layers[rec.layer];
@@ -162,7 +162,7 @@ bool Explorer::trace(const Record& paper, bool incoming, const std::string& back
         if (incoming) out << "No papers in this collection cite " << paper.title << ".\n";
         else out << "No references from this paper within the collection.\n";
     }
-    out << walk.count-1 << (walk.count == 2 ? " distinct paper" : " distinct papers") << " | farthest hop " << farthest << '\n';
+    out << '\n' << walk.count-1 << (walk.count == 2 ? " distinct paper" : " distinct papers") << " | farthest hop " << farthest << '\n';
     if (!incoming) {
         for (int i = 1; i <= 4; ++i) out << "L" << i << " " << layers[i] << (i == 4 ? '\n' : ' ');
     }
@@ -171,7 +171,7 @@ bool Explorer::trace(const Record& paper, bool incoming, const std::string& back
 
 bool Explorer::comparePapers(const Record& first, const std::string& backLabel) {
     while (true) {
-        out << "First paper: " << first.title << "\n1. Search for second paper\n2. Browse categories\n0. Cancel\n";
+        out << "\nFirst paper: " << first.title << "\n1. Search for second paper\n2. Browse categories\n0. Cancel\n";
         auto mode = console::readNumber(in, out, "> ", 2);
         if (mode < 0) return false;
         if (mode == 0) return true;
@@ -463,7 +463,7 @@ void Explorer::home(const std::string& directory) {
             << "\n" << papers.size() << (papers.size() == 1 ? " paper loaded | " : " papers loaded | ") << edgeCount
             << " citations within this collection\n\n1. Search by title or keyword\n"
             << "2. Browse papers by category\n3. Most cited papers (Top K)\n4. View all papers\n"
-            << "5. Look up a paper by ID (advanced)\n6. Diagnostics\n0. Exit\n";
+            << "5. Look up a paper by ID (advanced)\n6. Diagnostics\n0. Exit\n\n";
         auto choice = console::readNumber(in, out, "Choice [0-6]: ", 6);
         if (choice < 0) return;
         if (choice == 0) { out << "Exiting NeuroLineage.\n"; return; }
